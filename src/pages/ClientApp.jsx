@@ -3,7 +3,7 @@ import { Icon } from '../icons'
 import { calc, DAYS, MEALS, ACT, OBJ, nz } from '../lib/nutrition'
 import { FOODS } from '../lib/foods'
 import { useStore, ME, TODAY, iso } from '../store'
-import { Quota, Chart, Chat, Photos, FoodPick, Segmented, Logo, Num, Ring, MacroBars, tot, kcal, fmt, fdate, mealName, Skel, useBoot, initials } from '../ui'
+import { Quota, Chart, Chat, Photos, FoodPick, Segmented, Logo, Num, Ring, MacroBars, tot, kcal, fmt, fdate, mealName, Skel, useBoot, initials, FoodImg } from '../ui'
 
 const TABS = [['menu', 'flame', 'Menu'], ['prog', 'calendar', 'Programme'], ['suivi', 'scale', 'Suivi'], ['cour', 'basket', 'Courses'], ['msg', 'voice', 'Messages'], ['scan', 'barcode', 'Scan']]
 
@@ -69,9 +69,9 @@ function Programme({ c, cal, entries }) {
         return (
           <section className="card meal" key={k}>
             <div className="card-h"><h3>{n}</h3><span className="mu small">{mk ? fmt(mk) + ' kcal' : 'Vide'}</span></div>
-            {items.length > 0 && <ul className="items">{items.map((x) => <li key={x.id}><div><b>{x.food}</b><small>{x.grams} g · {Math.round((x.p * 4 + x.c * 4 + x.l * 9) * x.grams / 100)} kcal</small></div><button type="button" className="icon-btn sm" aria-label={'Retirer ' + x.food} onClick={() => delEntry(c.id, x.id)}><Icon name="x" size={16} /></button></li>)}</ul>}
+            {items.length > 0 && <ul className="items">{items.map((x) => <li key={x.id}><FoodImg n={x.food} size={40} /><div><b>{x.food}</b><small>{x.grams} g · {Math.round((x.p * 4 + x.c * 4 + x.l * 9) * x.grams / 100)} kcal</small></div><button type="button" className="icon-btn sm" aria-label={'Retirer ' + x.food} onClick={() => delEntry(c.id, x.id)}><Icon name="x" size={16} /></button></li>)}</ul>}
             {open === k ? <FoodPick onCancel={() => setOpen(null)} onAdd={(f, g) => { addEntry(c.id, { weekday: day, meal: k, food: f.n, grams: g, p: f.p, c: f.c, l: f.l }); setOpen(null) }} />
-              : <button type="button" className="add-line" onClick={() => setOpen(k)}><Icon name="plus" size={16} />Ajouter un aliment</button>}
+              : <button type="button" className="add-line" onClick={() => setOpen(k)}><Icon name="plus" size={16} />J’ajoute un aliment</button>}
           </section>
         )
       })}
@@ -98,7 +98,7 @@ function Suivi({ c, w, cal }) {
         <form className="w-form" onSubmit={submit}>
           <label className="field full"><span className="sr">Date</span><input type="date" value={nw.day} max={iso(new Date())} onChange={(e) => setNw({ ...nw, day: e.target.value })} /></label>
           <label className="field grams flex"><span className="sr">Poids en kg</span><input type="number" step="0.1" inputMode="decimal" placeholder="Poids" value={nw.kg} onChange={(e) => setNw({ ...nw, kg: e.target.value })} /><em>kg</em></label>
-          <button className="btn sm" disabled={!nw.kg}><Icon name="plus" size={16} />Ajouter</button>
+          <button className="btn sm" disabled={!nw.kg}><Icon name="plus" size={16} />J’ajoute</button>
         </form>
         <p className="mu small">Ton objectif se recalcule : {fmt(cal.k)} kcal / jour.</p>
       </section>
@@ -122,13 +122,13 @@ function Courses({ entries }) {
         <div className="card-h"><h3>Liste de la semaine</h3><span className="pill">{n} / {list.length}</span></div>
         <p className="mu small">Générée depuis ton programme des 7 jours.</p>
         {list.length === 0 ? <div className="empty"><Icon name="basket" size={22} /><p>Ton programme est vide.</p></div> :
-          <ul className="shop">{list.map(([f, g]) => <li key={f}><label className={done[f] ? 'done' : ''}><input type="checkbox" checked={!!done[f]} onChange={() => setDone({ ...done, [f]: !done[f] })} /><span className="box"><Icon name="check" size={14} /></span><span className="grow">{f}</span><b>{g >= 1000 ? fmt(g / 1000, 1) + ' kg' : g + ' g'}</b></label></li>)}</ul>}
+          <ul className="shop">{list.map(([f, g]) => <li key={f}><label className={done[f] ? 'done' : ''}><input type="checkbox" checked={!!done[f]} onChange={() => setDone({ ...done, [f]: !done[f] })} /><span className="box"><Icon name="check" size={14} /></span><FoodImg n={f} size={36} /><span className="grow">{f}</span><b>{g >= 1000 ? fmt(g / 1000, 1) + ' kg' : g + ' g'}</b></label></li>)}</ul>}
       </section>
       <section className="card">
         <div className="card-h"><h3>Valeurs nutritionnelles</h3><span className="mu small">pour 100 g</span></div>
-        <label className="field search"><span className="sr">Rechercher un aliment</span><Icon name="search" size={18} /><input placeholder="Rechercher un aliment" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+        <label className="field search"><span className="sr">Rechercher un aliment</span><Icon name="search" size={18} /><input placeholder="Je cherche un aliment" value={q} onChange={(e) => setQ(e.target.value)} /></label>
         <table className="tbl"><thead><tr><th scope="col">Aliment</th><th scope="col"><abbr title="Protéines">P</abbr></th><th scope="col"><abbr title="Glucides">G</abbr></th><th scope="col"><abbr title="Lipides">L</abbr></th></tr></thead>
-          <tbody>{FOODS.filter((x) => nz(x.n).includes(nz(q))).slice(0, 30).map((x) => <tr key={x.n}><td>{x.n}</td><td>{x.p}</td><td>{x.c}</td><td>{x.l}</td></tr>)}</tbody></table>
+          <tbody>{FOODS.filter((x) => nz(x.n).includes(nz(q))).slice(0, 30).map((x) => <tr key={x.n}><td><span className="td-food"><FoodImg n={x.n} size={28} /><span>{x.n}</span></span></td><td>{x.p}</td><td>{x.c}</td><td>{x.l}</td></tr>)}</tbody></table>
       </section>
     </>
   )
@@ -168,7 +168,7 @@ function Scan({ c }) {
           <label className="field grow"><span className="sr">Code-barres</span><input inputMode="numeric" placeholder="Ou saisis le code-barres" value={code} onChange={(e) => setCode(e.target.value)} /></label>
           <button className="btn sm" disabled={!code.trim() || busy}>Chercher</button>
         </form>
-        <button type="button" className="link small" onClick={() => { setCode('3017620422003'); look('3017620422003') }}>Essayer avec un exemple</button>
+        <button type="button" className="link small" onClick={() => { setCode('3017620422003'); look('3017620422003') }}>Je teste avec un exemple</button>
       </section>
       {busy && <section className="card"><Skel h={22} w="60%" /><Skel h={14} w="35%" style={{ marginTop: 10 }} /><div className="kv4" style={{ marginTop: 16 }}>{[0, 1, 2, 3].map((i) => <Skel key={i} h={48} />)}</div></section>}
       {r === 'none' && <section className="card"><p>Produit introuvable dans OpenFoodFacts.</p></section>}
@@ -181,7 +181,7 @@ function Scan({ c }) {
             <label className="field grow"><span className="sr">Repas</span><select value={add.meal} onChange={(e) => setAdd({ ...add, meal: e.target.value })}>{MEALS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
             <label className="field grams"><span className="sr">Grammes</span><input type="number" value={add.g} onChange={(e) => setAdd({ ...add, g: e.target.value })} /><em>g</em></label>
           </div>
-          <button type="button" className="btn block" disabled={!(+add.g > 0)} onClick={() => { addEntry(c.id, { weekday: TODAY, meal: add.meal, food: r.n, grams: +add.g, p: r.p, c: r.c, l: r.l }); setMsg(`Ajouté à « ${mealName(add.meal)} » aujourd’hui.`); setR(null); setCode('') }}><Icon name="plus" size={18} />Ajouter à aujourd’hui</button>
+          <button type="button" className="btn block" disabled={!(+add.g > 0)} onClick={() => { addEntry(c.id, { weekday: TODAY, meal: add.meal, food: r.n, grams: +add.g, p: r.p, c: r.c, l: r.l }); setMsg(`C’est ajouté à « ${mealName(add.meal)} » aujourd’hui.`); setR(null); setCode('') }}><Icon name="plus" size={18} />Je l’ajoute à aujourd’hui</button>
         </section>
       )}
     </>
@@ -204,7 +204,7 @@ export default function ClientApp() {
   return (
     <div className="phone-page">
       <aside className="phone-side">
-        <a href="#/" className="link">Retour à la présentation</a>
+        <a href="#/" className="link">Je reviens à l’accueil</a>
         <h2>L’app de ton client</h2>
         <p className="mu">Connecté en tant que {c.prenom}. Tout est interactif : ajoute un aliment, une pesée, un message. Les changements apparaissent aussi dans l’espace coach.</p>
         <a className="btn ghost sm" href="#/coach"><Icon name="users" size={16} />Voir côté coach</a>

@@ -358,3 +358,9 @@ button.c-row:hover { background: var(--bg); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Photos d'aliments */
+.fimg { flex: none; display: block; border-radius: 10px; object-fit: cover; background: var(--sunk); }
+.opts button { justify-content: flex-start; } .opts button .grow { flex: 1; }
+.shop label .fimg { border-radius: 8px; }
+.td-food { display: flex; align-items: center; gap: 10px; } .td-food .fimg { border-radius: 7px; } .td-food span { display: block; } .td-food span::first-letter { text-transform: uppercase; }

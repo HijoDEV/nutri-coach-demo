@@ -3,6 +3,15 @@ import { Icon } from './icons'
 import { FOODS } from './lib/foods'
 import { nz, MEALS } from './lib/nutrition'
 import { useStore } from './store'
+import PHOTOS from './lib/photos.json'
+
+// Photo réelle d'un aliment (décorative : le nom est toujours écrit à côté)
+export const photoOf = (n) => PHOTOS[n]
+export function FoodImg({ n, size = 40, className = '' }) {
+  const p = PHOTOS[n]
+  if (!p) return null
+  return <img className={'fimg ' + className} src={`/food/${p.f}.webp`} alt="" loading="lazy" decoding="async" width={size} height={size} style={{ width: size, height: size }} />
+}
 
 export const tot = (e) => e.reduce((a, x) => ({ p: a.p + x.p * x.grams / 100, c: a.c + x.c * x.grams / 100, l: a.l + x.l * x.grams / 100 }), { p: 0, c: 0, l: 0 })
 export const kcal = (t) => t.p * 4 + t.c * 4 + t.l * 9
@@ -137,8 +146,8 @@ export function FoodPick({ onAdd, onCancel }) {
   const k = f && +g ? Math.round((f.p * 4 + f.c * 4 + f.l * 9) * +g / 100) : 0
   return (
     <div className="pick">
-      <label className="field search"><span className="sr">Rechercher un aliment</span><Icon name="search" size={18} /><input ref={inp} placeholder="Rechercher un aliment" value={q} onChange={(e) => { setQ(e.target.value); setF(null) }} /></label>
-      {r.length > 0 && <ul className="opts">{r.map((x) => <li key={x.n}><button type="button" onClick={() => { setF(x); setQ(x.n) }}><span>{x.n}</span><small>P {x.p} · G {x.c} · L {x.l}</small></button></li>)}</ul>}
+      <label className="field search"><span className="sr">Rechercher un aliment</span><Icon name="search" size={18} /><input ref={inp} placeholder="Je cherche un aliment" value={q} onChange={(e) => { setQ(e.target.value); setF(null) }} /></label>
+      {r.length > 0 && <ul className="opts">{r.map((x) => <li key={x.n}><button type="button" onClick={() => { setF(x); setQ(x.n) }}><FoodImg n={x.n} size={36} /><span className="grow">{x.n}</span><small>P {x.p} · G {x.c} · L {x.l}</small></button></li>)}</ul>}
       {q && !f && r.length === 0 && <p className="mu small">Aucun aliment trouvé.</p>}
       {f && <div className="pick-row">
         <label className="field grams"><span className="sr">Quantité en grammes</span><input type="number" inputMode="numeric" min="1" value={g} onChange={(e) => setG(e.target.value)} /><em>g</em></label>
@@ -147,7 +156,7 @@ export function FoodPick({ onAdd, onCancel }) {
       <div className="pick-row end">
         {f && <span className="mu small">{k} kcal</span>}
         <button type="button" className="btn ghost sm" onClick={onCancel}>Annuler</button>
-        <button type="button" className="btn sm" disabled={!f || !(+g > 0)} onClick={() => { onAdd(f, +g); setQ(''); setF(null); setG('100') }}><Icon name="plus" size={16} />Ajouter</button>
+        <button type="button" className="btn sm" disabled={!f || !(+g > 0)} onClick={() => { onAdd(f, +g); setQ(''); setF(null); setG('100') }}><Icon name="plus" size={16} />J’ajoute</button>
       </div>
     </div>
   )
@@ -226,7 +235,7 @@ export function Photos({ cid, edit }) {
           <div className="ph" style={ph[k] ? { backgroundImage: `url(${ph[k]})` } : undefined}>{!ph[k] && <><Icon name="image" size={26} /><span>Aucune photo</span></>}</div>
           <figcaption>{n}</figcaption>
           {edit && <div className="ph-act">
-            <label className="btn ghost sm file"><Icon name="camera" size={16} />{ph[k] ? 'Changer' : 'Ajouter'}<input type="file" accept="image/*" className="sr" onChange={(e) => e.target.files[0] && setPhoto(cid, k, URL.createObjectURL(e.target.files[0]))} /></label>
+            <label className="btn ghost sm file"><Icon name="camera" size={16} />{ph[k] ? 'Je change' : 'J’ajoute'}<input type="file" accept="image/*" className="sr" onChange={(e) => e.target.files[0] && setPhoto(cid, k, URL.createObjectURL(e.target.files[0]))} /></label>
             {ph[k] && <button type="button" className="icon-btn sm" aria-label={'Supprimer la photo ' + n.toLowerCase()} onClick={() => setPhoto(cid, k, null)}><Icon name="trash" size={16} /></button>}
           </div>}
         </figure>

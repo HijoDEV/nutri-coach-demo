@@ -41,7 +41,7 @@ function AddClient({ onClose, onDone }) {
           <p className="mu">Envoie ce code ou ce lien. Il sert une seule fois, à la création du compte.</p>
           <div className="code-big" aria-label={'Code : ' + res.code.split('').join(' ')}>{res.code.split('').map((c, i) => <b key={i} className="num">{c}</b>)}</div>
           <div className="link-box"><Icon name="link" size={16} /><span>{link}</span><button type="button" className="btn ghost sm" onClick={copy}><Icon name={copied ? 'check' : 'copy'} size={16} />{copied ? 'Copié' : 'Copier'}</button></div>
-          <button type="button" className="btn block" onClick={() => ref.current.close()}>Ouvrir sa fiche</button>
+          <button type="button" className="btn block" onClick={() => ref.current.close()}>J’ouvre sa fiche</button>
         </div>
       )}
     </dialog>
@@ -132,17 +132,17 @@ export default function CoachDash() {
     <div className="coach">
       <aside className="side">
         <div className="side-top"><a href="#/" aria-label="Accueil"><Logo small /></a><span className="pill sm">Coach</span></div>
-        <button type="button" className="btn block" onClick={() => setAdd(true)}><Icon name="userPlus" size={18} />Ajouter un client</button>
+        <button type="button" className="btn block" onClick={() => setAdd(true)}><Icon name="userPlus" size={18} />J’ajoute un client</button>
         <div className="side-h"><span>Mes clients</span><small className="mu">{active} actifs · {clients.length - active} invité{clients.length - active > 1 ? 's' : ''}</small></div>
-        <label className="field search sm"><span className="sr">Rechercher un client</span><Icon name="search" size={16} /><input placeholder="Rechercher" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+        <label className="field search sm"><span className="sr">Rechercher un client</span><Icon name="search" size={16} /><input placeholder="Je cherche un client" value={q} onChange={(e) => setQ(e.target.value)} /></label>
         <ul className="c-list">
           {boot ? [0, 1, 2, 3, 4].map((i) => <li key={i} className="c-row"><Skel h={40} w={40} r={999} /><span className="grow"><Skel h={14} w="70%" /><Skel h={11} w="45%" style={{ marginTop: 6 }} /></span></li>) :
             list.map((x) => <Row key={x.id} c={x} on={c && x.id === c.id} onClick={() => setSel(x.id)} w={weights[x.id] || []} msgs={messages[x.id] || []} />)}
           {!boot && list.length === 0 && <li className="mu small pad">Aucun client trouvé.</li>}
         </ul>
         <div className="side-foot">
-          <a href="#/client" className="side-link"><Icon name="phone" size={18} />Voir l’app client</a>
-          <a href="#/" className="side-link"><Icon name="grid" size={18} />Présentation</a>
+          <a href="#/client" className="side-link"><Icon name="phone" size={18} />L’app de mes clients</a>
+          <a href="#/" className="side-link"><Icon name="grid" size={18} />Accueil</a>
         </div>
       </aside>
       <main className="coach-main" id="main">

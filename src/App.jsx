@@ -3,10 +3,11 @@ import { StoreProvider } from './store'
 import Landing from './pages/Landing'
 import ClientApp from './pages/ClientApp'
 import CoachDash from './pages/CoachDash'
+import Credits from './pages/Credits'
 
 // Seules les URL en « #/… » changent de vue ; les ancres internes (#tarifs…) gardent la vue courante.
-const route = (prev = 'landing') => { const h = location.hash; if (h && !h.startsWith('#/')) return prev; return h.startsWith('#/client') ? 'client' : h.startsWith('#/coach') ? 'coach' : 'landing' }
-const LINKS = [['landing', '#/', 'Présentation'], ['client', '#/client', 'App client'], ['coach', '#/coach', 'Espace coach']]
+const route = (prev = 'landing') => { const h = location.hash; if (h && !h.startsWith('#/')) return prev; return h.startsWith('#/client') ? 'client' : h.startsWith('#/coach') ? 'coach' : h.startsWith('#/credits') ? 'credits' : 'landing' }
+const LINKS = [['landing', '#/', 'Accueil'], ['client', '#/client', 'App de mes clients'], ['coach', '#/coach', 'Mon espace coach']]
 
 export default function App() {
   const [r, setR] = useState(() => route())
@@ -18,13 +19,14 @@ export default function App() {
     }
     addEventListener('hashchange', h); return () => removeEventListener('hashchange', h)
   }, [])
-  useEffect(() => { document.title = { landing: 'Nutri Coach · Le suivi nutrition pour coachs', client: 'Nutri Coach · App client', coach: 'Nutri Coach · Espace coach' }[r] }, [r])
+  useEffect(() => { document.title = { landing: 'Nutri Coach · Le suivi nutrition pour coachs', client: 'Nutri Coach · App client', coach: 'Nutri Coach · Espace coach', credits: 'Nutri Coach · Crédits photos' }[r] }, [r])
   return (
     <StoreProvider>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); const m = document.getElementById('main'); m?.setAttribute('tabindex', '-1'); m?.focus() }}>Aller au contenu</a>
       {r === 'landing' && <Landing />}
       {r === 'client' && <ClientApp />}
       {r === 'coach' && <CoachDash />}
+      {r === 'credits' && <Credits />}
       <nav className="demo-bar" aria-label="Parties de la démo">
         {LINKS.map(([k, h, n]) => <a key={k} href={h} aria-current={r === k ? 'page' : undefined}>{n}</a>)}
       </nav>

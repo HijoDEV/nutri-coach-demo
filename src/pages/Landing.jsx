@@ -1,10 +1,33 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../icons'
 import { calc, OBJ, code } from '../lib/nutrition'
 import { FOODS } from '../lib/foods'
-import { Logo, Num, Ring, MacroBars, Segmented, MACROS, fmt } from '../ui'
+import { Logo, Num, Ring, MacroBars, Segmented, MACROS, fmt, FoodImg, photoOf } from '../ui'
 
-const Food3D = lazy(() => import('../three/Food3D'))
+/* ---------------- Aliments détourés qui flottent autour du titre ---------------- */
+// x, y en % de la zone du hero ; s = largeur en px ; r = rotation ; z = profondeur de la parallaxe ; m = gardé sur mobile
+const FLOAT = [
+  ['Avocat', 7, 46, 220, -8, 1.2, 1], ['Fraises', 12, 6, 130, 12, .6, 0], ['Champignons', 5, 78, 160, 4, .9, 0], ['Noix', 22, 88, 130, -6, .5, 0],
+  ['Orange', 88, 8, 150, 10, .7, 1], ['Pomme', 90, 46, 180, -4, 1.1, 1], ['Banane', 80, 84, 190, 18, .6, 0], ['Amandes', 95, 72, 120, 12, .8, 0],
+]
+function FoodFloat() {
+  const ref = useRef()
+  useEffect(() => {
+    const el = ref.current; if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(hover: none)').matches) return
+    let raf
+    const mv = (e) => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { el.style.setProperty('--px', (e.clientX / innerWidth - 0.5).toFixed(3)); el.style.setProperty('--py', (e.clientY / innerHeight - 0.5).toFixed(3)) }) }
+    addEventListener('pointermove', mv); return () => removeEventListener('pointermove', mv)
+  }, [])
+  return (
+    <div className="floats" ref={ref} aria-hidden="true">
+      {FLOAT.filter(([n]) => photoOf(n)?.cut).map(([n, x, y, s, r, z, m], i) => (
+        <span key={n} className={'fl' + (m ? ' keep' : '')} style={{ left: x + '%', top: y + '%', width: s, '--r': r + 'deg', '--z': z, '--i': i }}>
+          <img src={`/food/cut/${photoOf(n).f}.webp`} alt="" decoding="async" />
+        </span>
+      ))}
+    </div>
+  )
+}
 
 // Boucle des mini-démos : elles rejouent leur animation toutes les quelques secondes.
 function useLoop(ms = 5200) {
@@ -59,8 +82,8 @@ function HeroPhone() {
       </div>
       <div className="hp-card hp-meal">
         <div className="hp-meal-h"><b>Collation du soir</b><small>{added ? '93 kcal' : 'Vide'}</small></div>
-        <div className={'hp-item' + (added ? ' on' : '')}><span>Skyr nature</span><small>150 g · 93 kcal</small></div>
-        <div className={'hp-add' + (added ? '' : ' pulse')}><Icon name="plus" size={14} />Ajouter un aliment</div>
+        <div className={'hp-item' + (added ? ' on' : '')}><FoodImg n="Skyr nature" size={34} /><span><b>Skyr nature</b><small>150 g · 93 kcal</small></span></div>
+        <div className={'hp-add' + (added ? '' : ' pulse')}><Icon name="plus" size={14} />J’ajoute un aliment</div>
       </div>
       <div className="hp-tabs">{['flame', 'calendar', 'scale', 'basket', 'voice', 'barcode'].map((i, k) => <span key={i} className={k === 1 ? 'on' : ''}><Icon name={i} size={18} /></span>)}</div>
     </div>
@@ -76,7 +99,7 @@ function StepCode({ on }) {
       <div className="mini-field"><small>Prénom</small><b>Camille</b></div>
       <div className="mini-field"><small>Objectif</small><b>Déficit · 68 kg</b></div>
       <div className="mini-code">{c.split('').map((x, i) => <b key={i} className={'num' + (i < n ? ' on' : '')}>{i < n ? x : ''}</b>)}</div>
-      <button type="button" className="btn ghost sm" onClick={() => setC(code())}><Icon name="refresh" size={16} />Générer un code</button>
+      <button type="button" className="btn ghost sm" onClick={() => setC(code())}><Icon name="refresh" size={16} />Je génère un code</button>
     </div>
   )
 }
@@ -96,7 +119,7 @@ function StepProg({ on }) {
   return (
     <div className="mini">
       <div className="mini-meal"><b>Petit-déjeuner</b><small>314 kcal</small></div>
-      {items.map(([f, g, k], i) => <div key={f} className={'mini-item' + (on ? ' on' : '')} style={{ transitionDelay: 150 + i * 160 + 'ms' }}><span>{f}</span><small>{g} · {k} kcal</small></div>)}
+      {items.map(([f, g, k], i) => <div key={f} className={'mini-item' + (on ? ' on' : '')} style={{ transitionDelay: 150 + i * 160 + 'ms' }}><FoodImg n={f} size={34} /><span className="grow">{f}</span><small>{g} · {k} kcal</small></div>)}
       <div className="mini-bar"><span>Quota du jour</span><i><b style={{ width: on ? '92%' : '0%' }} /></i><small>92 %</small></div>
     </div>
   )
@@ -136,7 +159,7 @@ function CoachMock() {
       <div className="cm">
         <div className="cm-side">
           <Logo small />
-          <span className="cm-btn"><Icon name="userPlus" size={14} />Ajouter un client</span>
+          <span className="cm-btn"><Icon name="userPlus" size={14} />J’ajoute un client</span>
           {rows.map(([a, n, s, d, u], i) => <div key={n} className={'cm-row' + (i === 0 ? ' on' : '')}><span className="av">{a}</span><span className="cm-t"><b>{n}</b><small>{s}</small></span>{d ? <small className="cm-d">{d} kg</small> : <small className="cm-d mu">invitée</small>}</div>)}
         </div>
         <div className="cm-main">
@@ -170,19 +193,19 @@ export default function Landing() {
         <div className="wrap c-nav-in">
           <a href="#/" aria-label="Nutri Coach, accueil"><Logo /></a>
           <nav className="c-links" aria-label="Principal"><a href="#etapes">Comment ça marche</a><a href="#questions">Questions</a></nav>
-          <div className="c-cta"><a className="btn ghost sm hide-sm" href="#/client">App client</a><a className="btn sm" href="#/coach">Espace coach</a></div>
+          <div className="c-cta"><a className="btn ghost sm hide-sm" href="#/client">Je teste l’app</a><a className="btn sm" href="#/coach">J’accède à mon espace</a></div>
         </div>
       </header>
 
       <main id="main">
         <section className="c-hero">
-          <Suspense fallback={null}><Food3D /></Suspense>
+          <FoodFloat />
           <div className="c-hero-txt wrap">
             <h1 className="rise" style={{ '--d': '0ms' }}>Ton client sait quoi manger, <span>et tu vois s’il le fait.</span></h1>
             <p className="c-sub rise" style={{ '--d': '100ms' }}>Nutri Coach calcule ses besoins, l’aide à remplir son programme de la semaine et t’envoie ses pesées et ses messages. Il a son app, tu as la tienne.</p>
             <div className="c-ctas rise" style={{ '--d': '180ms' }}>
-              <a className="btn lg" href="#/coach">Ouvrir l’espace coach</a>
-              <a className="btn ghost lg" href="#/client">Essayer l’app client</a>
+              <a className="btn lg" href="#/coach">J’accède à mon espace coach</a>
+              <a className="btn ghost lg" href="#/client">Je teste l’app de mes clients</a>
             </div>
           </div>
           <div className="c-stage rise" style={{ '--d': '260ms' }}>
@@ -195,7 +218,7 @@ export default function Landing() {
         </section>
 
         <div className="marquee" aria-label="Aliments référencés">
-          <div className="mq-track">{[0, 1].map((k) => <ul key={k} aria-hidden={k === 1}>{foods.map((f) => { const [lab, v] = top(f); return <li key={f.n}><b>{f.n}</b> {fmt(v)} g {lab}</li> })}</ul>)}</div>
+          <div className="mq-track">{[0, 1].map((k) => <ul key={k} aria-hidden={k === 1}>{foods.map((f) => { const [lab, v] = top(f); return <li key={f.n}><FoodImg n={f.n} size={64} /><span><b>{f.n}</b>{fmt(v)} g {lab}</span></li> })}</ul>)}</div>
         </div>
 
         <section id="etapes" className="c-sec wrap">
@@ -208,7 +231,7 @@ export default function Landing() {
             <h2 className="c-title light">Depuis ton espace, tu vois qui avance, qui stagne et qui t’a écrit.</h2>
             <p className="c-lead light">La fiche de chaque client tient sur un écran : poids, évolution, objectif, quota du jour et conversation.</p>
             <CoachMock />
-            <div className="c-coach-cta"><a className="btn lg light" href="#/coach">Explorer l’espace coach</a></div>
+            <div className="c-coach-cta"><a className="btn lg light" href="#/coach">Je découvre mon espace coach</a></div>
           </div>
         </section>
 
@@ -220,14 +243,14 @@ export default function Landing() {
         <section className="c-final">
           <div className="wrap">
             <h2>Montre à tes clients une app à la hauteur de ton accompagnement.</h2>
-            <div className="c-ctas"><a className="btn lg light" href="#/coach">Ouvrir l’espace coach</a><a className="btn lg outline-light" href="#/client">Voir l’app client</a></div>
+            <div className="c-ctas"><a className="btn lg light" href="#/coach">J’accède à mon espace coach</a><a className="btn lg outline-light" href="#/client">Je vois l’app de mes clients</a></div>
           </div>
         </section>
       </main>
 
       <footer className="c-foot wrap">
         <Logo small /><span className="mu small">Le suivi nutrition pour les coachs et leurs clients.</span>
-        <nav aria-label="Pied de page"><a href="#/">Mentions légales</a><a href="#/">Confidentialité</a><a href="#/">Contact</a></nav>
+        <nav aria-label="Pied de page"><a href="#/credits">Crédits photos</a><a href="#/">Mentions légales</a><a href="#/">Confidentialité</a><a href="#/">Contact</a></nav>
       </footer>
     </div>
   )

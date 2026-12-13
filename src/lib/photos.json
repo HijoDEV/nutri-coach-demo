@@ -1,0 +1,310 @@
+{
+ "Poulet filet cuit": {
+  "f": "poulet-filet-cuit",
+  "a": "Sharon Chen from Austin, United States",
+  "l": "CC BY 2.0",
+  "lu": "https://creativecommons.org/licenses/by/2.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Grilled_Chicken_Breasts_(28905381261).jpg"
+ },
+ "Dinde escalope": {
+  "f": "dinde-escalope",
+  "a": "Dezidor",
+  "l": "CC BY 3.0",
+  "lu": "https://creativecommons.org/licenses/by/3.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Kr%C5%AFt%C3%AD_prsa.jpg"
+ },
+ "Jambon blanc": {
+  "f": "jambon-blanc",
+  "a": "Anna.Massini",
+  "l": "CC BY 4.0",
+  "lu": "https://creativecommons.org/licenses/by/4.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Sliced_cooked_ham.jpg"
+ },
+ "Bœuf steak 5 %": {
+  "f": "boeuf-steak-5",
+  "a": "Jellaluna",
+  "l": "CC BY 2.0",
+  "lu": "https://creativecommons.org/licenses/by/2.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Raw_beef_steak,_2011.jpg"
+ },
+ "Porc filet mignon": {
+  "f": "porc-filet-mignon",
+  "a": "Timothy Vollmer",
+  "l": "CC BY 2.0",
+  "lu": "https://creativecommons.org/licenses/by/2.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Garin%27s_pork_tenderloin_2007.jpg"
+ },
+ "Cabillaud": {
+  "f": "cabillaud",
+  "a": "Fumikas Sagisavas",
+  "l": "CC0",
+  "lu": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Frozen_cod_fillet_(20240124).jpg"
+ },
+ "Thon en boîte au naturel": {
+  "f": "thon-en-boite-au-naturel",
+  "a": "Tamorlan",
+  "l": "CC BY 3.0",
+  "lu": "https://creativecommons.org/licenses/by/3.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Lata_de_at%C3%BAn-Albo.jpg"
+ },
+ "Crevettes cuites": {
+  "f": "crevettes-cuites",
+  "a": "Fumikas Sagisavas",
+  "l": "CC0",
+  "lu": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Frozen_cooked_shrimp_(20240124).jpg"
+ },
+ "Tofu nature": {
+  "f": "tofu-nature",
+  "a": "DryPot",
+  "l": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Japanese_SilkyTofu_(Kinugoshi_Tofu).JPG"
+ },
+ "œufs": {
+  "f": "oeufs",
+  "a": "Krzysztof Golik",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Egg_cartons_with_chicken_eggs_03.jpg"
+ },
+ "Blanc d’œuf": {
+  "f": "blanc-doeuf",
+  "a": "Douglas P Perkins",
+  "l": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Bowl_of_egg_whites_no_bg.png"
+ },
+ "Skyr nature": {
+  "f": "skyr-nature",
+  "a": "SkylerWang",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Skyr_bought_in_the_grocery_store.jpg"
+ },
+ "Fromage blanc 0 %": {
+  "f": "fromage-blanc-0",
+  "a": "Pancrat",
+  "l": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Fromage-blanc1_cropped.jpg"
+ },
+ "Yaourt grec 0 %": {
+  "f": "yaourt-grec-0",
+  "a": "Sannidhishetty",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Blueberry_Almond_Yogurt_Bowl.jpg"
+ },
+ "Emmental": {
+  "f": "emmental",
+  "a": "Coyau",
+  "l": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Emmental_(fromage)_01.jpg"
+ },
+ "Mozzarella": {
+  "f": "mozzarella",
+  "a": "Popo le Chien",
+  "l": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Mozzarella_di_bufala3.jpg"
+ },
+ "Whey protéine": {
+  "f": "whey-proteine",
+  "a": "Sandstein",
+  "l": "CC BY 3.0",
+  "lu": "https://creativecommons.org/licenses/by/3.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Protein_shake.jpg"
+ },
+ "Riz blanc cuit": {
+  "f": "riz-blanc-cuit",
+  "a": "Calgary Reviews from Calgary, Canada",
+  "l": "CC BY 2.0",
+  "lu": "https://creativecommons.org/licenses/by/2.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Cooked_white_rice.jpg"
+ },
+ "Riz complet cuit": {
+  "f": "riz-complet-cuit",
+  "a": "jules / stonesoup",
+  "l": "CC BY 2.0",
+  "lu": "https://creativecommons.org/licenses/by/2.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Par_cooked_brown_rice_-_stonesoup_cropped.jpg"
+ },
+ "Pâtes cuites": {
+  "f": "pates-cuites",
+  "a": "Petar Milošević",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Penne_Arrabbiata.jpg"
+ },
+ "Quinoa cuit": {
+  "f": "quinoa-cuit",
+  "a": "ProjectManhattan",
+  "l": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Quinoa_2.jpg"
+ },
+ "Pommes de terre cuites": {
+  "f": "pommes-de-terre-cuites",
+  "a": "Daderot",
+  "l": "CC0",
+  "lu": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Boiled_potato_-_Massachusetts.jpg"
+ },
+ "Patate douce cuite": {
+  "f": "patate-douce-cuite",
+  "a": "Horacio Cambeiro",
+  "l": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Argentine_Sweet_Potato_Chips_with_Sugar_and_Salt.png"
+ },
+ "Lentilles cuites": {
+  "f": "lentilles-cuites",
+  "a": "User:Justinc",
+  "l": "CC BY-SA 2.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/2.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:3_types_of_lentil.jpg"
+ },
+ "Pois chiches cuits": {
+  "f": "pois-chiches-cuits",
+  "a": "AlixSaz",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Ordinary_chickpeas_in_a_ceramic_bowl.jpg"
+ },
+ "Flocons d’avoine": {
+  "f": "flocons-davoine",
+  "a": "Yonygg",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Rolled_oats_2.jpg"
+ },
+ "Pain complet": {
+  "f": "pain-complet",
+  "a": "Bart Everson",
+  "l": "CC BY 2.0",
+  "lu": "https://creativecommons.org/licenses/by/2.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Underbaked_whole_wheat_pan_loaf.jpg"
+ },
+ "Haricots verts": {
+  "f": "haricots-verts",
+  "a": "Gaurav Dhwaj Khadka",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Green_Beans_1.jpg"
+ },
+ "Carotte": {
+  "f": "carotte",
+  "a": "domdomegg",
+  "l": "CC BY 4.0",
+  "lu": "https://creativecommons.org/licenses/by/4.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Carrots_at_Ljubljana_Central_Market.JPG"
+ },
+ "Concombre": {
+  "f": "concombre",
+  "a": "Jason Zhang",
+  "l": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Ryerson_Market_cucumbers_on_sale.jpg"
+ },
+ "Champignons": {
+  "f": "champignons",
+  "a": "0x010C",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:2016-01_Agaricus_bisporus_07.jpg"
+ },
+ "Pomme": {
+  "f": "pomme",
+  "a": "Abhijit Tembhekar from Mumbai, India",
+  "l": "CC BY 2.0",
+  "lu": "https://creativecommons.org/licenses/by/2.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Red_Apple.jpg"
+ },
+ "Banane": {
+  "f": "banane",
+  "a": "robin_24",
+  "l": "CC BY 2.0",
+  "lu": "https://creativecommons.org/licenses/by/2.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Banana_isolated_on_white.jpg"
+ },
+ "Orange": {
+  "f": "orange",
+  "a": "freestock.ca",
+  "l": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Orange_Fruit_Close-up.jpg"
+ },
+ "Fraises": {
+  "f": "fraises",
+  "a": "Ivar Leidus",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Garden_strawberry_(Fragaria_%C3%97_ananassa)_single2.jpg"
+ },
+ "Myrtilles": {
+  "f": "myrtilles",
+  "a": "Petar Milošević",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Dish_of_blueberries.jpg"
+ },
+ "Avocat": {
+  "f": "avocat",
+  "a": "Ivar Leidus",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Avocado_Hass_-_single_and_halved.jpg"
+ },
+ "Amandes": {
+  "f": "amandes",
+  "a": "Ivar Leidus",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Almonds_-_in_shell,_shell_cracked_open,_shelled,_blanched.jpg"
+ },
+ "Noix": {
+  "f": "noix",
+  "a": "Ivar Leidus",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Walnuts_-_whole_and_open_with_halved_kernel.jpg"
+ },
+ "Beurre de cacahuète": {
+  "f": "beurre-de-cacahuete",
+  "a": "\"Peanut Butter\" by Dr Stephen Dann is licensed under CC BY-SA 2.0",
+  "l": "CC BY-SA 2.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/2.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Peanut_butter_knife.jpg"
+ },
+ "Huile d’olive": {
+  "f": "huile-dolive",
+  "a": "margenauer from Pixabay",
+  "l": "CC0",
+  "lu": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Bottle_of_olive_oil.jpg"
+ },
+ "Beurre": {
+  "f": "beurre",
+  "a": "Salicyna",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Block_of_butter_20200928_080207.jpg"
+ },
+ "Chocolat noir 70 %": {
+  "f": "chocolat-noir-70",
+  "a": "Mx. Granger",
+  "l": "CC0",
+  "lu": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Green_and_Black%27s_dark_chocolate_bar_2.jpg"
+ },
+ "Miel": {
+  "f": "miel",
+  "a": "Shixart1985",
+  "l": "CC BY 2.0",
+  "lu": "https://creativecommons.org/licenses/by/2.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Dipper_stick_and_honey_in_a_jar.jpg"
+ }
+}
