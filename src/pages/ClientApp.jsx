@@ -204,7 +204,7 @@ export default function ClientApp() {
   return (
     <div className="phone-page">
       <aside className="phone-side">
-        <a href="#/" className="link"><Icon name="back" size={16} />Retour à la présentation</a>
+        <a href="#/" className="link">Retour à la présentation</a>
         <h2>L’app de ton client</h2>
         <p className="mu">Connecté en tant que {c.prenom}. Tout est interactif : ajoute un aliment, une pesée, un message. Les changements apparaissent aussi dans l’espace coach.</p>
         <a className="btn ghost sm" href="#/coach"><Icon name="users" size={16} />Voir côté coach</a>

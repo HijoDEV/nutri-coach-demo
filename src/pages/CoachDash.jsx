@@ -56,7 +56,7 @@ function Row({ c, on, onClick, w, msgs }) {
       <button type="button" className={'c-row' + (on ? ' on' : '')} aria-current={on ? 'true' : undefined} onClick={onClick}>
         <span className="av">{initials(c)}</span>
         <span className="c-row-t"><b>{c.prenom} {c.nom}</b><small>{c.invite_code ? 'Code en attente' : objName(c.objectif) + ' · ' + fmt(last, 1) + ' kg'}</small></span>
-        <span className="c-row-r">{c.invite_code ? <span className="pill sm">Invité</span> : <small className={'delta ' + (d < 0 ? 'down' : d > 0 ? 'up' : '')}>{(d > 0 ? '+' : d < 0 ? '−' : '') + fmt(Math.abs(d), 1)}</small>}{unread && <i className="unread" aria-label="Nouveau message" />}</span>
+        <span className="c-row-r">{c.invite_code ? <span className="pill sm">Invité</span> : <small className={'delta ' + (d < 0 ? 'down' : d > 0 ? 'up' : '')}>{(d > 0 ? '+' : d < 0 ? '−' : '') + fmt(Math.abs(d), 1)}</small>}{unread && <i className="unread">Nouveau</i>}</span>
       </button>
     </li>
   )
@@ -142,7 +142,7 @@ export default function CoachDash() {
         </ul>
         <div className="side-foot">
           <a href="#/client" className="side-link"><Icon name="phone" size={18} />Voir l’app client</a>
-          <a href="#/" className="side-link"><Icon name="back" size={18} />Présentation</a>
+          <a href="#/" className="side-link"><Icon name="grid" size={18} />Présentation</a>
         </div>
       </aside>
       <main className="coach-main" id="main">

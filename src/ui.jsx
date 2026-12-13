@@ -67,7 +67,7 @@ export function quotaMsg(K, k, coach) {
   if (K === 0) return coach ? 'Aucun aliment au programme aujourd’hui.' : 'Ajoute tes aliments dans Programme pour remplir ton quota.'
   if (k - K > k * 0.05) return coach ? `Reste ${fmt(k - K)} kcal au programme du jour.` : `Il te reste ${fmt(k - K)} kcal pour aujourd’hui.`
   if (K - k > k * 0.05) return `Quota dépassé de ${fmt(K - k)} kcal.`
-  return coach ? 'Programme du jour aligné sur l’objectif.' : 'Quota du jour atteint. Bien joué.'
+  return coach ? 'Programme du jour aligné sur l’objectif.' : 'Tu as atteint ton quota du jour, bien joué.'
 }
 
 export function Quota({ cal, e, title = 'Quota du jour', size = 150, msg = true, coach }) {

@@ -6,19 +6,16 @@ import { Logo, Num, Ring, MacroBars, Segmented, MACROS, fmt } from '../ui'
 
 const Food3D = lazy(() => import('../three/Food3D'))
 
-// Apparition au défilement
-function useInView(opts = { threshold: 0.25 }) {
-  const ref = useRef(), [on, setOn] = useState(false)
+// Boucle des mini-démos : elles rejouent leur animation toutes les quelques secondes.
+function useLoop(ms = 5200) {
+  const [on, setOn] = useState(false)
   useEffect(() => {
-    const el = ref.current; if (!el) return
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect() } }, opts)
-    io.observe(el); return () => io.disconnect()
-  }, [])
-  return [ref, on]
-}
-function Reveal({ as: T = 'div', className = '', delay = 0, children, ...rest }) {
-  const [ref, on] = useInView({ threshold: 0.15 })
-  return <T ref={ref} className={'rv ' + (on ? 'in ' : '') + className} style={{ transitionDelay: delay + 'ms' }} {...rest}>{children}</T>
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setOn(true); return }
+    let t1 = setTimeout(() => setOn(true), 300)
+    const t = setInterval(() => { setOn(false); t1 = setTimeout(() => setOn(true), 350) }, ms)
+    return () => { clearInterval(t); clearTimeout(t1) }
+  }, [ms])
+  return on
 }
 
 // Inclinaison 3D qui suit la souris
@@ -90,7 +87,7 @@ function StepCalc() {
       <Segmented label="Objectif" value={o} onChange={setO} options={OBJ} size="sm" />
       <div className="mini-k"><b className="num"><Num v={cal.k} /></b><span>kcal / jour</span></div>
       <div className="stack">{MACROS.map(([k, , col]) => <i key={k} style={{ flexGrow: cal[k] * (k === 'l' ? 9 : 4), background: col }} />)}</div>
-      <div className="mini-macros">{MACROS.map(([k, n, col]) => <span key={k}><i className="dot" style={{ background: col }} />{n} <b>{cal[k]} g</b></span>)}</div>
+      <div className="mini-macros">{MACROS.map(([k, n, col]) => <span key={k} style={{ '--c': col }}>{n}<b>{cal[k]} g</b></span>)}</div>
     </div>
   )
 }
@@ -116,44 +113,35 @@ function StepSuivi({ on }) {
   )
 }
 const STEPS = [
-  ['Tu crées ton client.', 'Ses infos, son objectif. Un code d’accès à 6 caractères est généré.', StepCode],
-  ['Ses besoins se calculent.', 'Calories et macros, recalculées à chaque pesée. Essaie :', StepCalc],
-  ['Il remplit son programme.', '7 jours, 6 repas, 51 aliments. Le quota se remplit en direct.', StepProg],
-  ['Tu suis ses progrès.', 'Courbe de poids, photos, messages texte et vocaux.', StepSuivi],
+  ['Tu crées la fiche de ton client', 'Prénom, poids, taille, objectif. Nutri Coach génère un code d’accès de six caractères que tu lui envoies par message.', StepCode],
+  ['Ses besoins se calculent tout seuls', 'Calories et macros sortent de la formule de Mifflin-St Jeor et se mettent à jour à chaque pesée. Change l’objectif pour voir le résultat.', StepCalc],
+  ['Il compose ses repas au gramme près', 'Sept jours, six repas par jour et 51 aliments référencés. Chaque ajout remplit son quota du jour en direct.', StepProg],
+  ['Tu suis sa progression sans relancer', 'Sa courbe de poids, ses photos avant et après et ses messages, texte ou vocaux, arrivent sur sa fiche.', StepSuivi],
 ]
-function Step({ i, t, d, C }) {
-  const [ref, on] = useInView({ threshold: 0.35 })
+function Step({ t, d, C, i }) {
+  const on = useLoop(5200 + i * 400)
   return (
-    <li ref={ref} className={'step rv' + (on ? ' in' : '')} style={{ transitionDelay: (i % 2) * 90 + 'ms' }}>
-      <div className="step-demo"><C on={on} /></div>
-      <span className="step-n">0{i + 1}</span>
-      <h3>{t}</h3><p>{d}</p>
+    <li className="row">
+      <div className="row-txt"><h3>{t}</h3><p>{d}</p></div>
+      <div className="row-demo"><C on={on} /></div>
     </li>
   )
 }
 
 /* ---------------- Espace coach : maquette qui se redresse au défilement ---------------- */
 function CoachMock() {
-  const ref = useRef()
-  useEffect(() => {
-    const el = ref.current; if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let raf
-    const f = () => { const r = el.getBoundingClientRect(), p = Math.max(0, Math.min(1, 1 - (r.top - innerHeight * 0.15) / (innerHeight * 0.75))); el.style.setProperty('--p', p.toFixed(3)); raf = null }
-    const on = () => { if (!raf) raf = requestAnimationFrame(f) }
-    f(); addEventListener('scroll', on, { passive: true }); return () => removeEventListener('scroll', on)
-  }, [])
   const rows = [['CD', 'Camille Dubois', 'Déficit · 68,1 kg', '−2,3', 1], ['JM', 'Julien Moreau', 'Déficit · 92,3 kg', '−3,5', 1], ['TM', 'Thomas Martin', 'Surplus · 73,6 kg', '+1,6', 1], ['SB', 'Sarah Benali', 'Maintien · 63,3 kg', '+0,1', 0], ['LF', 'Léa Fontaine', 'Code en attente', null, 0]]
   return (
-    <div className="cm-wrap" ref={ref} aria-hidden="true">
+    <div className="cm-wrap" aria-hidden="true">
       <div className="cm">
         <div className="cm-side">
           <Logo small />
           <span className="cm-btn"><Icon name="userPlus" size={14} />Ajouter un client</span>
-          {rows.map(([a, n, s, d, u], i) => <div key={n} className={'cm-row' + (i === 0 ? ' on' : '')}><span className="av">{a}</span><span className="cm-t"><b>{n}</b><small>{s}</small></span>{d ? <small className={'cm-d ' + (d[0] === '−' ? 'down' : 'up')}>{d}</small> : <span className="pill sm">Invité</span>}{u ? <i className="unread" /> : null}</div>)}
+          {rows.map(([a, n, s, d, u], i) => <div key={n} className={'cm-row' + (i === 0 ? ' on' : '')}><span className="av">{a}</span><span className="cm-t"><b>{n}</b><small>{s}</small></span>{d ? <small className="cm-d">{d} kg</small> : <small className="cm-d mu">invitée</small>}</div>)}
         </div>
         <div className="cm-main">
-          <div className="cm-head"><span className="av lg">CD</span><div><b>CAMILLE DUBOIS</b><small>Femme · 32 ans · 165 cm · Légèrement actif</small></div><span className="pill ok">Compte actif</span></div>
-          <div className="cm-kpis">{[['Poids actuel', '68,1', 'kg'], ['Depuis le début', '−2,3', 'kg'], ['Objectif', '1 530', 'kcal'], ['Quota du jour', '92', '%']].map(([a, b, c], i) => <div key={a}><small>{a}</small><b className={'num' + (i === 1 ? ' down' : '')}>{b} <span>{c}</span></b></div>)}</div>
+          <div className="cm-head"><span className="av lg">CD</span><div><b>CAMILLE DUBOIS</b><small>Femme · 32 ans · 165 cm · Légèrement actif</small></div><small className="cm-status">Compte actif</small></div>
+          <div className="cm-kpis">{[['Poids actuel', '68,1', 'kg'], ['Depuis le début', '−2,3', 'kg'], ['Objectif', '1 530', 'kcal'], ['Quota du jour', '92', '%']].map(([a, b, c], i) => <div key={a}><small>{a}</small><b className="num">{b} <span>{c}</span></b></div>)}</div>
           <div className="cm-grid">
             <div className="cm-card"><small>Courbe de poids</small><svg viewBox="0 0 300 110"><path d="M10 18 L50 14 L90 38 L130 35 L170 50 L210 52 L250 78 L290 86" /></svg></div>
             <div className="cm-card"><small>Conversation</small><p className="b them">Je peux remplacer le saumon par du cabillaud ce soir ?</p><p className="b me">Oui, même grammage. Ajoute 5 g d’huile d’olive.</p></div>
@@ -175,6 +163,7 @@ const FAQ = [
 export default function Landing() {
   const tilt = useTilt(9)
   const foods = [...FOODS].sort((a, b) => b.p - a.p)
+  const top = (f) => [['de protéines', f.p], ['de glucides', f.c], ['de lipides', f.l]].sort((a, b) => b[1] - a[1])[0]
   return (
     <div className="cover">
       <header className="c-nav">
@@ -189,51 +178,50 @@ export default function Landing() {
         <section className="c-hero">
           <Suspense fallback={null}><Food3D /></Suspense>
           <div className="c-hero-txt wrap">
-            <span className="tag rise" style={{ '--d': '0ms' }}><Icon name="flame" size={14} />Coaching nutrition</span>
-            <h1 className="rise" style={{ '--d': '80ms' }}>Ton client sait quoi manger. <em>Toi, tu vois s’il le fait.</em></h1>
-            <p className="c-sub rise" style={{ '--d': '160ms' }}>Calcul des besoins, programme sur 7 jours, pesées et messages : <b>une app pour toi, une pour chaque client.</b></p>
-            <div className="c-ctas rise" style={{ '--d': '240ms' }}>
-              <a className="btn lg" href="#/coach">Ouvrir l’espace coach<Icon name="arrow" size={18} /></a>
-              <a className="btn ghost lg" href="#/client"><Icon name="phone" size={18} />Essayer l’app client</a>
+            <h1 className="rise" style={{ '--d': '0ms' }}>Ton client sait quoi manger, <span>et tu vois s’il le fait.</span></h1>
+            <p className="c-sub rise" style={{ '--d': '100ms' }}>Nutri Coach calcule ses besoins, l’aide à remplir son programme de la semaine et t’envoie ses pesées et ses messages. Il a son app, tu as la tienne.</p>
+            <div className="c-ctas rise" style={{ '--d': '180ms' }}>
+              <a className="btn lg" href="#/coach">Ouvrir l’espace coach</a>
+              <a className="btn ghost lg" href="#/client">Essayer l’app client</a>
             </div>
           </div>
-          <div className="c-stage rise" style={{ '--d': '320ms' }}>
+          <div className="c-stage rise" style={{ '--d': '260ms' }}>
             <div className="hp" ref={tilt}>
               <div className="hp-body"><div className="hp-notch" /><HeroPhone /></div>
-              <div className="notif n1"><span className="n-ic"><Icon name="scale" size={16} /></span><div><b>Nouvelle pesée</b><small>Camille · 68,1 kg · <span className="down">−0,2</span></small></div></div>
-              <div className="notif n2"><span className="n-ic red"><Icon name="voice" size={16} /></span><div><b>Message vocal</b><small>Julien · 0:12</small></div></div>
-              <div className="notif n3"><span className="n-ic ok"><Icon name="check" size={16} /></span><div><b>Quota du jour atteint</b><small>Thomas · 3 368 kcal</small></div></div>
+              <div className="notif n1"><span className="n-ic"><Icon name="scale" size={16} /></span><div><b>Nouvelle pesée de Camille</b><small>68,1 kg, soit 0,2 kg de moins</small></div></div>
+              <div className="notif n2"><span className="n-ic red"><Icon name="voice" size={16} /></span><div><b>Julien t’a laissé un vocal</b><small>12 secondes</small></div></div>
             </div>
           </div>
         </section>
 
         <div className="marquee" aria-label="Aliments référencés">
-          <div className="mq-track">{[0, 1].map((k) => <ul key={k} aria-hidden={k === 1}>{foods.map((f) => { const top = [['P', f.p], ['G', f.c], ['L', f.l]].sort((a, b) => b[1] - a[1])[0]; return <li key={f.n}><i className="dot" style={{ background: top[0] === 'P' ? 'var(--prot)' : top[0] === 'G' ? 'var(--gluc)' : 'var(--lip)' }} />{f.n}<small>{top[0]} {fmt(top[1])} g</small></li> })}</ul>)}</div>
+          <div className="mq-track">{[0, 1].map((k) => <ul key={k} aria-hidden={k === 1}>{foods.map((f) => { const [lab, v] = top(f); return <li key={f.n}><b>{f.n}</b> {fmt(v)} g {lab}</li> })}</ul>)}</div>
         </div>
 
         <section id="etapes" className="c-sec wrap">
-          <Reveal className="c-h"><h2>Quatre étapes. <em>Et ton client avance.</em></h2></Reveal>
-          <ol className="steps4">{STEPS.map(([t, d, C], i) => <Step key={t} i={i} t={t} d={d} C={C} />)}</ol>
+          <h2 className="c-title">De la fiche client à la première pesée, tout se passe dans Nutri Coach.</h2>
+          <ol className="rows">{STEPS.map(([t, d, C], i) => <Step key={t} i={i} t={t} d={d} C={C} />)}</ol>
         </section>
 
         <section className="c-coach">
           <div className="wrap">
-            <Reveal className="c-h light"><span className="tag dark"><Icon name="users" size={14} />Espace coach</span><h2>Tous tes clients. <em>Un coup d’œil.</em></h2><p>Qui avance, qui stagne, qui t’a écrit. La fiche de chaque client tient sur un écran.</p></Reveal>
+            <h2 className="c-title light">Depuis ton espace, tu vois qui avance, qui stagne et qui t’a écrit.</h2>
+            <p className="c-lead light">La fiche de chaque client tient sur un écran : poids, évolution, objectif, quota du jour et conversation.</p>
             <CoachMock />
-            <div className="c-coach-cta"><a className="btn lg light" href="#/coach">Explorer l’espace coach<Icon name="arrow" size={18} /></a></div>
+            <div className="c-coach-cta"><a className="btn lg light" href="#/coach">Explorer l’espace coach</a></div>
           </div>
         </section>
 
         <section id="questions" className="c-sec wrap narrow">
-          <Reveal className="c-h"><h2>Les questions <em>qu’on nous pose.</em></h2></Reveal>
-          <div className="faq">{FAQ.map(([q, a], i) => <Reveal as="details" key={q} delay={i * 60}><summary>{q}<span className="faq-ic"><Icon name="plus" size={18} /></span></summary><p>{a}</p></Reveal>)}</div>
+          <h2 className="c-title">Questions fréquentes</h2>
+          <div className="faq">{FAQ.map(([q, a]) => <details key={q}><summary>{q}<span className="faq-ic"><Icon name="plus" size={18} /></span></summary><p>{a}</p></details>)}</div>
         </section>
 
-        <section className="c-sec wrap">
-          <Reveal className="c-final">
-            <h2>Montre à tes clients une app <em>à ton niveau.</em></h2>
-            <div className="c-ctas"><a className="btn lg light" href="#/coach">Ouvrir l’espace coach<Icon name="arrow" size={18} /></a><a className="btn lg outline-light" href="#/client">Voir l’app client</a></div>
-          </Reveal>
+        <section className="c-final">
+          <div className="wrap">
+            <h2>Montre à tes clients une app à la hauteur de ton accompagnement.</h2>
+            <div className="c-ctas"><a className="btn lg light" href="#/coach">Ouvrir l’espace coach</a><a className="btn lg outline-light" href="#/client">Voir l’app client</a></div>
+          </div>
         </section>
       </main>
 
