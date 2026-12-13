@@ -1,0 +1,154 @@
+import { useEffect, useRef, useState } from 'react'
+import { Icon } from '../icons'
+import { calc, OBJ, ACT, nz } from '../lib/nutrition'
+import { useStore, TODAY } from '../store'
+import { Quota, Chart, Chat, Photos, Logo, Num, Segmented, fmt, fdate, initials, Skel, useBoot } from '../ui'
+
+const objName = (o) => OBJ.find((x) => x[0] === o)?.[1]
+const EMPTY = { prenom: '', nom: '', poids: '', age: '', taille: '', sexe: 'F', activite: '1.55', objectif: 'deficit' }
+
+function AddClient({ onClose, onDone }) {
+  const { addClient } = useStore()
+  const [f, setF] = useState(EMPTY), [err, setErr] = useState(''), [res, setRes] = useState(null), [copied, setCopied] = useState(false)
+  const ref = useRef()
+  useEffect(() => { const d = ref.current; d.showModal(); const h = () => onClose(); d.addEventListener('close', h); return () => d.removeEventListener('close', h) }, [onClose])
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  const submit = (e) => { e.preventDefault(); if (!f.prenom.trim()) return setErr('Indique au moins le prénom.'); const r = addClient(f); setRes(r); onDone(r.id) }
+  const link = res && `${location.origin}/?code=${res.code}`
+  const copy = async () => { try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1600) } catch { /* presse-papiers indisponible */ } }
+  return (
+    <dialog ref={ref} className="dialog" aria-labelledby="dlg-t">
+      {!res ? (
+        <form onSubmit={submit}>
+          <div className="dlg-h"><h2 id="dlg-t">Ajouter un client</h2><button type="button" className="icon-btn" aria-label="Fermer" onClick={() => ref.current.close()}><Icon name="x" /></button></div>
+          <div className="form2">
+            <label className="fld"><span>Prénom</span><input value={f.prenom} onChange={set('prenom')} autoFocus required /></label>
+            <label className="fld"><span>Nom</span><input value={f.nom} onChange={set('nom')} /></label>
+            <label className="fld"><span>Poids (kg)</span><input type="number" step="0.1" value={f.poids} onChange={set('poids')} placeholder="70" /></label>
+            <label className="fld"><span>Âge</span><input type="number" value={f.age} onChange={set('age')} placeholder="30" /></label>
+            <label className="fld"><span>Taille (cm)</span><input type="number" value={f.taille} onChange={set('taille')} placeholder="170" /></label>
+            <label className="fld"><span>Sexe</span><select value={f.sexe} onChange={set('sexe')}><option value="F">Femme</option><option value="H">Homme</option></select></label>
+          </div>
+          <label className="fld"><span>Activité</span><select value={f.activite} onChange={set('activite')}>{ACT.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></label>
+          <div className="fld"><span>Objectif</span><Segmented label="Objectif" value={f.objectif} onChange={(v) => setF({ ...f, objectif: v })} options={OBJ} /></div>
+          {err && <p className="err small" role="alert">{err}</p>}
+          <div className="dlg-f"><button type="button" className="btn ghost" onClick={() => ref.current.close()}>Annuler</button><button className="btn"><Icon name="userPlus" size={18} />Créer et générer le code</button></div>
+        </form>
+      ) : (
+        <div className="dlg-ok">
+          <span className="ok-ic"><Icon name="check" size={26} /></span>
+          <h2 id="dlg-t">{f.prenom} est ajouté{f.sexe === 'F' ? 'e' : ''}</h2>
+          <p className="mu">Envoie ce code ou ce lien. Il sert une seule fois, à la création du compte.</p>
+          <div className="code-big" aria-label={'Code : ' + res.code.split('').join(' ')}>{res.code.split('').map((c, i) => <b key={i} className="num">{c}</b>)}</div>
+          <div className="link-box"><Icon name="link" size={16} /><span>{link}</span><button type="button" className="btn ghost sm" onClick={copy}><Icon name={copied ? 'check' : 'copy'} size={16} />{copied ? 'Copié' : 'Copier'}</button></div>
+          <button type="button" className="btn block" onClick={() => ref.current.close()}>Ouvrir sa fiche</button>
+        </div>
+      )}
+    </dialog>
+  )
+}
+
+function Row({ c, on, onClick, w, msgs }) {
+  const last = w.length ? w[w.length - 1].kg : c.poids, d = w.length > 1 ? last - w[0].kg : 0
+  const lm = msgs[msgs.length - 1], unread = lm && lm.sender === 'client'
+  return (
+    <li>
+      <button type="button" className={'c-row' + (on ? ' on' : '')} aria-current={on ? 'true' : undefined} onClick={onClick}>
+        <span className="av">{initials(c)}</span>
+        <span className="c-row-t"><b>{c.prenom} {c.nom}</b><small>{c.invite_code ? 'Code en attente' : objName(c.objectif) + ' · ' + fmt(last, 1) + ' kg'}</small></span>
+        <span className="c-row-r">{c.invite_code ? <span className="pill sm">Invité</span> : <small className={'delta ' + (d < 0 ? 'down' : d > 0 ? 'up' : '')}>{(d > 0 ? '+' : d < 0 ? '−' : '') + fmt(Math.abs(d), 1)}</small>}{unread && <i className="unread" aria-label="Nouveau message" />}</span>
+      </button>
+    </li>
+  )
+}
+
+function Fiche({ c }) {
+  const { weights, entries, newCode, removeClient, messages } = useStore()
+  const [conf, setConf] = useState(false), [flash, setFlash] = useState('')
+  useEffect(() => { setConf(false); setFlash('') }, [c.id])
+  const w = weights[c.id] || [], e = entries[c.id] || []
+  const last = w.length ? +w[w.length - 1].kg : c.poids, d = w.length > 1 ? last - w[0].kg : 0, cal = calc(c, last)
+  const today = e.filter((x) => x.weekday === TODAY)
+  const K = today.reduce((a, x) => a + (x.p * 4 + x.c * 4 + x.l * 9) * x.grams / 100, 0)
+  const weekly = w.length > 1 ? d / Math.max(1, (new Date(w[w.length - 1].day) - new Date(w[0].day)) / (7 * 864e5)) : 0
+  return (
+    <div className="fiche fade" key={c.id}>
+      <header className="f-head">
+        <span className="av lg">{initials(c)}</span>
+        <div className="grow">
+          <h1>{c.prenom} {c.nom}</h1>
+          <p className="mu small">{c.sexe === 'F' ? 'Femme' : 'Homme'} · {c.age} ans · {c.taille} cm · {ACT.find((a) => a[0] === c.activite)?.[1]} · suivi{c.sexe === 'F' ? 'e' : ''} depuis le {fdate(c.depuis, { day: 'numeric', month: 'long' })}</p>
+        </div>
+        <span className={'pill ' + (c.invite_code ? '' : 'ok')}>{c.invite_code ? 'Compte non créé' : 'Compte actif'}</span>
+      </header>
+
+      {c.invite_code && <div className="banner"><Icon name="key" size={18} /><span>Code d’invitation : <b className="num code-inline">{c.invite_code}</b> · lien <span className="mono">{location.origin}/?code={c.invite_code}</span></span></div>}
+
+      <div className="kpis">
+        <div className="kpi"><small><Icon name="scale" size={16} />Poids actuel</small><b className="num"><Num v={last} d={1} /> <span>kg</span></b></div>
+        <div className="kpi"><small><Icon name="trend" size={16} />Depuis le début</small><b className={'num ' + (d < 0 ? 'down' : d > 0 ? 'up' : '')}>{d > 0 ? '+' : d < 0 ? '−' : ''}<Num v={Math.abs(d)} d={1} /> <span>kg</span></b><em className="mu">{w.length > 1 ? `${weekly > 0 ? '+' : weekly < 0 ? '−' : ''}${fmt(Math.abs(weekly), 2)} kg / semaine` : 'Une seule pesée'}</em></div>
+        <div className="kpi"><small><Icon name="target" size={16} />Objectif · {objName(c.objectif)}</small><b className="num"><Num v={cal.k} /> <span>kcal</span></b><em className="mu">P {cal.p} · G {cal.c} · L {cal.l} g</em></div>
+        <div className="kpi"><small><Icon name="flame" size={16} />Quota du jour</small><b className="num"><Num v={cal.k ? (K / cal.k) * 100 : 0} /> <span>%</span></b><em className="mu">{fmt(K)} kcal prévues</em></div>
+      </div>
+
+      <div className="f-grid">
+        <section className="card span2">
+          <div className="card-h"><h3>Courbe de poids</h3><span className="mu small">{w.length} pesée{w.length > 1 ? 's' : ''}</span></div>
+          <Chart w={w} height={300} />
+        </section>
+        <Quota cal={cal} e={today} title="Quota d’aujourd’hui" size={132} coach />
+        <section className="card conv">
+          <div className="card-h"><h3>Conversation</h3><span className="mu small">{(messages[c.id] || []).length} messages</span></div>
+          <Chat cid={c.id} me="coach" other={c.prenom} />
+        </section>
+        <section className="card"><div className="card-h"><h3>Photos avant / après</h3></div><Photos cid={c.id} /></section>
+        <section className="card">
+          <div className="card-h"><h3>Accès et compte</h3></div>
+          <p className="mu small">Un nouveau code déconnecte l’ancien accès. Ton client crée son compte avec le nouveau code.</p>
+          {flash && <p className="flash" role="status"><Icon name="check" size={16} />{flash}</p>}
+          <div className="acts">
+            <button type="button" className="btn ghost" onClick={() => setFlash('Nouveau code : ' + newCode(c.id))}><Icon name="refresh" size={18} />Nouveau code d’accès</button>
+            <button type="button" className={'btn ' + (conf ? 'danger' : 'ghost')} onClick={() => (conf ? removeClient(c.id) : setConf(true))}><Icon name="trash" size={18} />{conf ? `Confirmer la suppression` : 'Supprimer le client'}</button>
+            {conf && <button type="button" className="link small" onClick={() => setConf(false)}>Annuler</button>}
+          </div>
+        </section>
+      </div>
+    </div>
+  )
+}
+
+function Loading() {
+  return <div className="fiche" aria-busy="true" aria-label="Chargement"><div className="f-head"><Skel h={56} w={56} r={999} /><div className="grow"><Skel h={30} w="40%" /><Skel h={14} w="60%" style={{ marginTop: 10 }} /></div></div><div className="kpis">{[0, 1, 2, 3].map((i) => <div key={i} className="kpi"><Skel h={14} w="60%" /><Skel h={34} w="70%" style={{ marginTop: 12 }} /></div>)}</div><div className="f-grid"><div className="card span2"><Skel h={230} /></div><div className="card"><Skel h={230} /></div></div></div>
+}
+
+export default function CoachDash() {
+  const { clients, weights, messages } = useStore()
+  const [sel, setSel] = useState('c1'), [q, setQ] = useState(''), [add, setAdd] = useState(false)
+  const boot = useBoot(600)
+  const c = clients.find((x) => x.id === sel) || clients[0]
+  const list = clients.filter((x) => nz(x.prenom + ' ' + x.nom).includes(nz(q)))
+  const active = clients.filter((x) => !x.invite_code).length
+  return (
+    <div className="coach">
+      <aside className="side">
+        <div className="side-top"><a href="#/" aria-label="Accueil"><Logo small /></a><span className="pill sm">Coach</span></div>
+        <button type="button" className="btn block" onClick={() => setAdd(true)}><Icon name="userPlus" size={18} />Ajouter un client</button>
+        <div className="side-h"><span>Mes clients</span><small className="mu">{active} actifs · {clients.length - active} invité{clients.length - active > 1 ? 's' : ''}</small></div>
+        <label className="field search sm"><span className="sr">Rechercher un client</span><Icon name="search" size={16} /><input placeholder="Rechercher" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+        <ul className="c-list">
+          {boot ? [0, 1, 2, 3, 4].map((i) => <li key={i} className="c-row"><Skel h={40} w={40} r={999} /><span className="grow"><Skel h={14} w="70%" /><Skel h={11} w="45%" style={{ marginTop: 6 }} /></span></li>) :
+            list.map((x) => <Row key={x.id} c={x} on={c && x.id === c.id} onClick={() => setSel(x.id)} w={weights[x.id] || []} msgs={messages[x.id] || []} />)}
+          {!boot && list.length === 0 && <li className="mu small pad">Aucun client trouvé.</li>}
+        </ul>
+        <div className="side-foot">
+          <a href="#/client" className="side-link"><Icon name="phone" size={18} />Voir l’app client</a>
+          <a href="#/" className="side-link"><Icon name="back" size={18} />Présentation</a>
+        </div>
+      </aside>
+      <main className="coach-main" id="main">
+        {boot ? <Loading /> : c ? <Fiche c={c} /> : <div className="empty big"><Icon name="users" size={28} /><p>Aucun client pour l’instant.</p><button type="button" className="btn" onClick={() => setAdd(true)}><Icon name="userPlus" size={18} />Ajouter ton premier client</button></div>}
+      </main>
+      {add && <AddClient onClose={() => setAdd(false)} onDone={(id) => setSel(id)} />}
+    </div>
+  )
+}
