@@ -7,8 +7,8 @@ import { Logo, Num, Ring, MacroBars, Segmented, MACROS, fmt, FoodImg, photoOf } 
 /* ---------------- Aliments détourés qui flottent autour du titre ---------------- */
 // x, y en % de la zone du hero ; s = largeur en px ; r = rotation ; z = profondeur de la parallaxe ; m = gardé sur mobile
 const FLOAT = [
-  ['Avocat', 7, 46, 220, -8, 1.2, 1], ['Fraises', 12, 6, 130, 12, .6, 0], ['Champignons', 5, 78, 160, 4, .9, 0], ['Noix', 22, 88, 130, -6, .5, 0],
-  ['Orange', 88, 8, 150, 10, .7, 1], ['Pomme', 90, 46, 180, -4, 1.1, 1], ['Banane', 80, 84, 190, 18, .6, 0], ['Amandes', 95, 72, 120, 12, .8, 0],
+  ['Avocat', 9, 46, 220, -8, 1.2, 1], ['Fraises', 12, 6, 130, 12, .6, 0], ['Champignons', 9, 72, 150, 4, .9, 0], ['Noix', 22, 88, 130, -6, .5, 0],
+  ['Orange', 88, 8, 150, 10, .7, 0], ['Pomme', 90, 46, 180, -4, 1.1, 1], ['Banane', 80, 84, 190, 18, .6, 0], ['Amandes', 95, 72, 120, 12, .8, 0],
 ]
 function FoodFloat() {
   const ref = useRef()

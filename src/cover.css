@@ -168,7 +168,7 @@
   .c-final { padding: 72px 0; margin-top: 64px; }
   .c-foot { padding: 36px 0 48px; } .c-foot nav { margin-left: -12px; }
   .floats { height: 640px; } .fl:not(.keep) { display: none; } .fl.keep { width: 96px !important; }
-  .fl.keep:nth-child(1) { left: 4% !important; top: 66% !important; } .fl.keep:nth-child(5) { left: 92% !important; top: 1% !important; } .fl.keep:nth-child(6) { left: 94% !important; top: 70% !important; }
+  .fl.keep:nth-child(1) { left: 6% !important; top: 80% !important; } .fl.keep:nth-child(6) { left: 95% !important; top: 82% !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mq-track { animation: none; }

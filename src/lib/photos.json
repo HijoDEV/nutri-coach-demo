@@ -214,35 +214,40 @@
   "a": "0x010C",
   "l": "CC BY-SA 4.0",
   "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
-  "u": "https://commons.wikimedia.org/wiki/File:2016-01_Agaricus_bisporus_07.jpg"
+  "u": "https://commons.wikimedia.org/wiki/File:2016-01_Agaricus_bisporus_07.jpg",
+  "cut": true
  },
  "Pomme": {
   "f": "pomme",
   "a": "Abhijit Tembhekar from Mumbai, India",
   "l": "CC BY 2.0",
   "lu": "https://creativecommons.org/licenses/by/2.0/deed.fr",
-  "u": "https://commons.wikimedia.org/wiki/File:Red_Apple.jpg"
+  "u": "https://commons.wikimedia.org/wiki/File:Red_Apple.jpg",
+  "cut": true
  },
  "Banane": {
   "f": "banane",
   "a": "robin_24",
   "l": "CC BY 2.0",
   "lu": "https://creativecommons.org/licenses/by/2.0/deed.fr",
-  "u": "https://commons.wikimedia.org/wiki/File:Banana_isolated_on_white.jpg"
+  "u": "https://commons.wikimedia.org/wiki/File:Banana_isolated_on_white.jpg",
+  "cut": true
  },
  "Orange": {
   "f": "orange",
   "a": "freestock.ca",
   "l": "CC BY-SA 3.0",
   "lu": "https://creativecommons.org/licenses/by-sa/3.0/deed.fr",
-  "u": "https://commons.wikimedia.org/wiki/File:Orange_Fruit_Close-up.jpg"
+  "u": "https://commons.wikimedia.org/wiki/File:Orange_Fruit_Close-up.jpg",
+  "cut": true
  },
  "Fraises": {
   "f": "fraises",
   "a": "Ivar Leidus",
   "l": "CC BY-SA 4.0",
   "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
-  "u": "https://commons.wikimedia.org/wiki/File:Garden_strawberry_(Fragaria_%C3%97_ananassa)_single2.jpg"
+  "u": "https://commons.wikimedia.org/wiki/File:Garden_strawberry_(Fragaria_%C3%97_ananassa)_single2.jpg",
+  "cut": true
  },
  "Myrtilles": {
   "f": "myrtilles",
@@ -256,21 +261,24 @@
   "a": "Ivar Leidus",
   "l": "CC BY-SA 4.0",
   "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
-  "u": "https://commons.wikimedia.org/wiki/File:Avocado_Hass_-_single_and_halved.jpg"
+  "u": "https://commons.wikimedia.org/wiki/File:Avocado_Hass_-_single_and_halved.jpg",
+  "cut": true
  },
  "Amandes": {
   "f": "amandes",
   "a": "Ivar Leidus",
   "l": "CC BY-SA 4.0",
   "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
-  "u": "https://commons.wikimedia.org/wiki/File:Almonds_-_in_shell,_shell_cracked_open,_shelled,_blanched.jpg"
+  "u": "https://commons.wikimedia.org/wiki/File:Almonds_-_in_shell,_shell_cracked_open,_shelled,_blanched.jpg",
+  "cut": true
  },
  "Noix": {
   "f": "noix",
   "a": "Ivar Leidus",
   "l": "CC BY-SA 4.0",
   "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
-  "u": "https://commons.wikimedia.org/wiki/File:Walnuts_-_whole_and_open_with_halved_kernel.jpg"
+  "u": "https://commons.wikimedia.org/wiki/File:Walnuts_-_whole_and_open_with_halved_kernel.jpg",
+  "cut": true
  },
  "Beurre de cacahuète": {
   "f": "beurre-de-cacahuete",
@@ -306,5 +314,54 @@
   "l": "CC BY 2.0",
   "lu": "https://creativecommons.org/licenses/by/2.0/deed.fr",
   "u": "https://commons.wikimedia.org/wiki/File:Dipper_stick_and_honey_in_a_jar.jpg"
+ },
+ "Lait demi-écrémé": {
+  "f": "lait-demi-ecreme",
+  "a": "Benjamín Núñez González",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Vaso_con_leche,_Madrid,_Espa%C3%B1a,_2021_01.jpg"
+ },
+ "Saumon cuit": {
+  "f": "saumon-cuit",
+  "a": "PattayaPatrol",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:DFC_1189_Pan-seared_salmon_fillet_served_with_creamy_mashed_potatoes_a_lime_wedge_and_a_side_of_sauce.jpg"
+ },
+ "Galettes de riz": {
+  "f": "galettes-de-riz",
+  "a": "BD2412",
+  "l": "Public domain",
+  "lu": null,
+  "u": "https://commons.wikimedia.org/wiki/File:Puffed_Rice_Cakes.jpg"
+ },
+ "Brocoli": {
+  "f": "brocoli",
+  "a": "Jeffery Martin",
+  "l": "CC0",
+  "lu": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Broccoli_florets_on_ice.jpg"
+ },
+ "Épinards": {
+  "f": "epinards",
+  "a": "ThiloBecker",
+  "l": "CC0",
+  "lu": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Spinach_Plant_Nourishment_Meal_Fresh_Healthy_Bio.jpg"
+ },
+ "Courgette": {
+  "f": "courgette",
+  "a": "Forest and Kim Starr",
+  "l": "CC BY 3.0 us",
+  "lu": "https://creativecommons.org/licenses/by/3.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Starr-070730-7874-Cucurbita_pepo-green_zucchini-Foodland_Pukalani-Maui_(24797124241).jpg"
+ },
+ "Tomate": {
+  "f": "tomate",
+  "a": "தீப்தி செந்தில்",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  "u": "https://commons.wikimedia.org/wiki/File:Round_Red_Tomato.jpg"
  }
 }
