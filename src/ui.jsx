@@ -17,7 +17,7 @@ export function useCountUp(v, d = 550) {
   useEffect(() => {
     if (reduced) { setX(v); return }
     const s = from.current, t0 = performance.now(); let r
-    const tick = (t) => { const k = Math.min(1, (t - t0) / d), val = s + (v - s) * (1 - Math.pow(1 - k, 3)); from.current = val; setX(val); if (k < 1) r = requestAnimationFrame(tick) }
+    const tick = (t) => { const k = Math.min(1, Math.max(0, (t - t0) / d)), val = s + (v - s) * (1 - Math.pow(1 - k, 3)); from.current = val; setX(val); if (k < 1) r = requestAnimationFrame(tick) }
     r = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(r)
   }, [v, d])
