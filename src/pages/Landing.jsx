@@ -5,6 +5,8 @@ import { FOODS } from '../lib/foods'
 import { Logo, Num, Ring, MacroBars, Segmented, MACROS, fmt, FoodImg, photoOf } from '../ui'
 import { RECIPES, MEAL_LABEL, MEAL_ORDER, GOALS } from '../lib/recipes'
 import { RecipeCard, Stack } from './Recipes'
+import { StatusBar } from '../phone'
+import { PLANS, perDay, eur } from '../lib/plans'
 
 /* ---------------- Aliments détourés qui flottent autour du titre ---------------- */
 // x, y en % de la zone du hero ; s = largeur en px ; r = rotation ; z = profondeur de la parallaxe ; m = gardé sur mobile
@@ -76,11 +78,7 @@ function HeroPhone() {
   const K = t.p * 4 + t.c * 4 + t.l * 9
   return (
     <div className="hp-screen">
-      <div className="hp-status" aria-hidden="true"><b>9:41</b><span>
-        <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" /><rect x="4.5" y="5" width="3" height="6" rx="1" /><rect x="9" y="2.5" width="3" height="8.5" rx="1" /><rect x="13.5" y="0" width="3" height="11" rx="1" /></svg>
-        <svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 2.2c2.1 0 4 .8 5.5 2.1l1.1-1.2A9.6 9.6 0 0 0 7.5.5 9.6 9.6 0 0 0 .9 3.1L2 4.3a8 8 0 0 1 5.5-2.1Zm0 3.3c1.2 0 2.3.4 3.2 1.2l1.1-1.2a6.3 6.3 0 0 0-8.6 0l1.1 1.2c.9-.8 2-1.2 3.2-1.2Zm0 3.2c-.4 0-.8.1-1.1.4l1.1 1.4 1.1-1.4c-.3-.3-.7-.4-1.1-.4Z" /></svg>
-        <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".4" /><rect x="2" y="2" width="16" height="8" rx="2" /><path d="M24 4v4c.8-.3 1.3-1.1 1.3-2S24.8 4.3 24 4Z" opacity=".45" /></svg>
-      </span></div>
+      <StatusBar />
       <div className="hp-top"><Logo small /><span className="av">CD</span></div>
       <p className="hp-date">Aujourd’hui</p>
       <p className="hp-hello">Salut Camille</p>
@@ -130,7 +128,7 @@ function Calculator() {
           <p className="calc-l">Une journée type pour toi</p>
           <ul className="calc-plan">{plan.map((r) => <li key={r.id}><Stack r={r} size={34} /><span><small>{MEAL_LABEL[r.m]}</small><b>{r.n}</b></span><em className="num">{r.k}</em></li>)}</ul>
           <p className="mu small">{fmt(sum)} kcal sur {fmt(cal.k)}. Les collations complètent le reste dans l’app.</p>
-          <a className="btn lg block" href="#/client">Je crée mon programme avec ces chiffres</a>
+          <a className="btn lg block" href="#/commencer">Je crée mon programme avec ces chiffres</a>
         </>}
       </div>
     </div>
@@ -216,14 +214,8 @@ function RecipeShow() {
 }
 
 /* ---------------- Formules ---------------- */
-const PLANS = [
-  ['Recettes', 'Pour cuisiner sans te poser de questions.', ['Les 669 recettes, prise de masse et perte de poids', 'Quantités ajustées au nombre de portions', 'Mode cuisine, une étape à la fois'], 'Je choisis Recettes', false],
-  ['Programme', 'Pour atteindre ton objectif chiffré.', ['Tout ce qu’il y a dans Recettes', 'Tes calories et tes macros, recalculées à chaque pesée', 'Ta semaine de 7 jours et 6 repas', 'Ta liste de courses générée', 'Ta courbe de poids et tes photos avant et après', 'Le scan des produits du commerce'], 'Je choisis Programme', true],
-  ['Coaching Myfit', 'Pour avancer avec un coach.', ['Tout ce qu’il y a dans Programme', 'Myfit suit ta fiche et ton quota du jour', 'Messages texte et vocaux avec Myfit', 'Ton programme ajusté avec lui'], 'Je choisis Coaching', false],
-]
-
 const FAQ = [
-  ['Je débute en musculation, c’est fait pour moi ?', 'Oui. Myfit a créé Nutri-Sport pour les débutants et pour tous ceux qui ne savent pas comment gérer leur alimentation. Tu réponds à six questions et l’app te dit quoi manger, en grammes.'],
+  ['Je débute en musculation, c’est fait pour moi ?', 'Oui. Myfit a créé Nutri-Sport pour les débutants et pour tous ceux qui ne savent pas comment gérer leur alimentation. Tu réponds à quelques questions et l’app te dit quoi manger, en grammes.'],
   ['D’où viennent mes calories et mes macros ?', 'De la formule de Mifflin-St Jeor, multipliée par ton niveau d’activité. Perte de poids : −20 %. Prise de muscle : +12 %. Protéines 2 g par kilo, lipides 0,9 g par kilo, glucides pour le reste. Tout se recalcule à chaque pesée.'],
   ['Je dois tout peser ?', 'Au début, une balance de cuisine t’aide à caler les portions. Après quelques semaines, tu reconnais les quantités à l’œil, et les recettes restent là pour vérifier.'],
   ['Une recette ne me plaît pas, je fais comment ?', 'Tu en prends une autre du même repas. Il y en a 669, classées par objectif et par repas, avec leurs calories et leurs macros.'],
@@ -241,7 +233,7 @@ export default function Landing() {
         <div className="wrap c-nav-in">
           <a href="#/" aria-label="Nutri-Sport, accueil"><Logo /></a>
           <nav className="c-links" aria-label="Principal"><a href="#etapes">Comment ça marche</a><a href="#recettes">Recettes</a><a href="#formules">Formules</a><a href="#questions">Questions</a></nav>
-          <div className="c-cta"><a className="btn ghost sm hide-sm" href="#/client">Je teste l’app</a><a className="btn sm" href="#calcul">Je calcule mes besoins</a></div>
+          <div className="c-cta"><a className="btn ghost sm hide-sm" href="#/client">Je teste l’app</a><a className="btn sm" href="#/commencer">Je crée mon programme</a></div>
         </div>
       </header>
 
@@ -252,8 +244,8 @@ export default function Landing() {
             <h1 className="rise" style={{ '--d': '0ms' }}>Tu sais quoi manger pour ton objectif, <span>au gramme près.</span></h1>
             <p className="c-sub rise" style={{ '--d': '100ms' }}>Nutri-Sport calcule tes calories et tes macros, te propose 669 recettes pour la prise de masse ou la perte de poids et remplit ta semaine repas par repas.</p>
             <div className="c-ctas rise" style={{ '--d': '180ms' }}>
-              <a className="btn lg" href="#calcul">Je calcule mes besoins</a>
-              <a className="btn ghost lg" href="#recettes">Je vois les recettes</a>
+              <a className="btn lg" href="#/commencer">Je crée mon programme</a>
+              <a className="btn ghost lg" href="#calcul">Je calcule mes besoins</a>
             </div>
             <p className="by rise" style={{ '--d': '240ms' }}><img src="/myfit.jpg" alt="" width="40" height="40" /><span>Créé par <b>Myfit</b>, coach nutrition et sport, pour les élèves de son accompagnement. Désormais ouvert à tous.</span></p>
           </div>
@@ -305,16 +297,21 @@ export default function Landing() {
 
         <section id="formules" className="c-sec wrap">
           <h2 className="c-title">Choisis ta formule.</h2>
-          <p className="c-lead">Les prix arrivent bientôt. En attendant, tu peux tester l’app avec un compte de démonstration.</p>
-          <div className="plans">{PLANS.map(([n, d, items, cta, rec]) => (
-            <div key={n} className={'plan' + (rec ? ' rec' : '')}>
-              {rec && <span className="plan-tag">Recommandée</span>}
-              <h3>{n}</h3><p className="mu">{d}</p>
-              <p className="plan-p">Prix à venir</p>
-              <ul>{items.map((x) => <li key={x}><Icon name="check" size={16} />{x}</li>)}</ul>
-              <a className={'btn block' + (rec ? '' : ' ghost')} href="#/client">{cta}</a>
-            </div>
-          ))}</div>
+          <p className="c-lead">Sans engagement : tu arrêtes quand tu veux. Tu découvres ta formule recommandée à la fin du questionnaire.</p>
+          <div className="plans">{PLANS.map((p) => {
+            const rec = p.id === 'programme'
+            return (
+              <div key={p.id} className={'plan' + (rec ? ' rec' : '')}>
+                {rec && <span className="plan-tag">Recommandée</span>}
+                <h3>{p.n}</h3><p className="mu">{p.d}</p>
+                <p className="fp-day"><b className="num">{fmt(perDay(p.m), 2)}&nbsp;€</b><span>par jour</span></p>
+                <p className="fp-vs">{p.vs}</p>
+                <p className="fp-m">Soit {eur(p.m)} par mois</p>
+                <ul>{p.items.map((x) => <li key={x}><Icon name="check" size={16} />{x}</li>)}</ul>
+                <a className={'btn block' + (rec ? '' : ' ghost')} href="#/commencer">Je commence par mon programme</a>
+              </div>
+            )
+          })}</div>
           <p className="plans-note"><img src="/myfit.jpg" alt="" width="32" height="32" />Tu suis déjà l’accompagnement de Myfit ? La formule Coaching est incluse : entre ton code d’accès dans l’app.</p>
         </section>
 
@@ -325,8 +322,8 @@ export default function Landing() {
 
         <section className="c-final">
           <div className="wrap">
-            <h2>Calcule tes besoins et vois la journée que Nutri-Sport te prépare.</h2>
-            <div className="c-ctas"><a className="btn lg light" href="#calcul">Je calcule mes besoins</a><a className="btn lg outline-light" href="#/client">Je teste l’app</a></div>
+            <h2>Deux minutes de questions, et ta première journée de repas est prête.</h2>
+            <div className="c-ctas"><a className="btn lg light" href="#/commencer">Je crée mon programme</a><a className="btn lg outline-light" href="#/client">Je teste l’app</a></div>
           </div>
         </section>
       </main>

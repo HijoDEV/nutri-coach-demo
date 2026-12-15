@@ -23,7 +23,7 @@ function week(dayFn) { return [0, 1, 2, 3, 4, 5, 6].flatMap(dayFn) }
 
 function seed() {
   const clients = [
-    { id: 'c1', prenom: 'Camille', nom: 'Dubois', sexe: 'F', age: 32, taille: 165, poids: 70.4, activite: 1.375, objectif: 'deficit', invite_code: null, depuis: daysAgo(25) },
+    { id: 'c1', prenom: 'Camille', nom: 'Dubois', plan: 'coaching', sexe: 'F', age: 32, taille: 165, poids: 70.4, activite: 1.375, objectif: 'deficit', invite_code: null, depuis: daysAgo(25) },
     { id: 'c2', prenom: 'Julien', nom: 'Moreau', sexe: 'H', age: 38, taille: 176, poids: 95.8, activite: 1.2, objectif: 'deficit', invite_code: null, depuis: daysAgo(25) },
     { id: 'c3', prenom: 'Thomas', nom: 'Martin', sexe: 'H', age: 27, taille: 182, poids: 72, activite: 1.725, objectif: 'surplus', invite_code: null, depuis: daysAgo(25) },
     { id: 'c4', prenom: 'Sarah', nom: 'Benali', sexe: 'F', age: 41, taille: 170, poids: 63.2, activite: 1.55, objectif: 'maintien', invite_code: null, depuis: daysAgo(25) },
@@ -73,10 +73,11 @@ function seed() {
 
 // ---------- Store partagé : l'app client et l'espace coach lisent le même état ----------
 const Ctx = createContext(null)
-export const ME = 'c1' // client connecté dans l'app client
+export const ME = 'c1' // client de démonstration (Camille) ; remplacé par le compte créé via le parcours d'inscription
 
 export function StoreProvider({ children }) {
   const [s, set] = useState(seed)
+  const [me, setMe] = useState(ME)
   const actions = useMemo(() => {
     const patch = (key, cid, fn) => set((st) => ({ ...st, [key]: { ...st[key], [cid]: fn(st[key][cid] || []) } }))
     return {
@@ -99,8 +100,21 @@ export function StoreProvider({ children }) {
       },
       newCode: (cid) => { const inv = code(); set((st) => ({ ...st, clients: st.clients.map((c) => (c.id === cid ? { ...c, invite_code: inv } : c)) })); return inv },
       removeClient: (cid) => set((st) => ({ ...st, clients: st.clients.filter((c) => c.id !== cid) })),
+      // Fin du parcours d'inscription : crée le compte, remplit le programme du jour, connecte l'abonné.
+      subscribe: (f, day, welcome) => {
+        const id = 'c' + nextId(), today = iso(new Date())
+        set((st) => ({
+          ...st,
+          clients: [...st.clients, { id, prenom: f.prenom, nom: '', sexe: f.sexe, age: f.age, taille: f.taille, poids: f.poids, activite: f.activite, objectif: f.objectif, plan: f.plan, email: f.email, cible: f.cible, invite_code: null, depuis: today }],
+          weights: { ...st.weights, [id]: [{ id: nextId(), day: today, kg: f.poids }] },
+          entries: { ...st.entries, [id]: day.map((e) => ({ id: nextId(), weekday: TODAY, ...e })) },
+          messages: { ...st.messages, [id]: welcome ? [{ id: nextId(), sender: 'coach', body: welcome, ts: Date.now() }] : [] },
+        }))
+        setMe(id)
+        return id
+      },
     }
   }, [])
-  return <Ctx.Provider value={{ ...s, ...actions }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ ...s, ...actions, me }}>{children}</Ctx.Provider>
 }
 export const useStore = () => useContext(Ctx)

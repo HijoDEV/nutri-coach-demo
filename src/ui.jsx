@@ -35,7 +35,7 @@ export function useCountUp(v, d = 550) {
 export function Num({ v, d = 0 }) { return <>{fmt(useCountUp(v), d)}</> }
 
 // Anneau calories
-export function Ring({ value, max, size = 168, stroke = 14, label = 'kcal' }) {
+export function Ring({ value, max, size = 168, stroke = 14, label = 'kcal', caption }) {
   const r = (size - stroke) / 2, C = 2 * Math.PI * r, pct = max ? value / max : 0, over = pct > 1.05
   const [ready, setReady] = useState(reduced)
   useEffect(() => { const t = requestAnimationFrame(() => setReady(true)); return () => cancelAnimationFrame(t) }, [])
@@ -48,7 +48,7 @@ export function Ring({ value, max, size = 168, stroke = 14, label = 'kcal' }) {
       </svg>
       <div className="ring-in">
         <b className="num" style={{ fontSize: size * 0.23 }}><Num v={value} /></b>
-        <span>/ {fmt(max)} {label}</span>
+        <span>{caption ?? `/ ${fmt(max)} ${label}`}</span>
       </div>
     </div>
   )

@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { Icon } from '../icons'
 import { calc, DAYS, MEALS, ACT, OBJ, nz } from '../lib/nutrition'
 import { FOODS } from '../lib/foods'
-import { useStore, ME, TODAY, iso } from '../store'
+import { useStore, TODAY, iso } from '../store'
+import { planById } from '../lib/plans'
 import Recettes, { Stack } from './Recipes'
 import { RECIPES, ingredient, ingPhoto } from '../lib/recipes'
 import { Quota, Chart, Chat, Photos, FoodPick, Segmented, Logo, Num, Ring, MacroBars, tot, kcal, fmt, fdate, mealName, Skel, useBoot, initials, FoodImg, photoOf } from '../ui'
@@ -199,10 +200,10 @@ function Loading() {
 }
 
 export default function ClientApp() {
-  const { clients, weights, entries } = useStore()
+  const { clients, weights, entries, me } = useStore()
   const [tab, setTab] = useState(() => (location.hash.includes('recettes') ? 'rec' : 'menu'))
   const boot = useBoot(550)
-  const c = clients.find((x) => x.id === ME)
+  const c = clients.find((x) => x.id === me)
   if (!c) return <div className="phone-page"><div className="phone"><div className="app"><div className="app-main"><div className="empty"><p>Ce compte client a été supprimé dans l’espace coach. Recharge la page pour réinitialiser la démo.</p></div></div></div></div></div>
   const w = weights[c.id] || [], e = entries[c.id] || []
   const last = w.length ? +w[w.length - 1].kg : c.poids, cal = calc(c, last)
@@ -212,7 +213,7 @@ export default function ClientApp() {
       <aside className="phone-side">
         <a href="#/" className="link">Je reviens à l’accueil</a>
         <h2>L’app Nutri-Sport</h2>
-        <p className="mu">Tu es connecté comme {c.prenom}, abonnée à la formule Coaching. Tout fonctionne : ouvre une recette, ajoute-la à ta semaine, note ta pesée, écris à Myfit. Myfit voit tout depuis son espace.</p>
+        <p className="mu">Tu es connecté comme {c.prenom}, formule {planById(c.plan || 'coaching')?.n}. Tout fonctionne : ouvre une recette, ajoute-la à ta semaine, note ta pesée{(c.plan || 'coaching') === 'coaching' ? ', écris à Myfit. Myfit voit tout depuis son espace.' : '.'}</p>
         <a className="btn ghost sm" href="#/coach"><Icon name="users" size={16} />Je vois l’espace de Myfit</a>
       </aside>
       <div className="phone">
