@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Icon } from '../icons'
 import { QIcon, QDefs } from '../funnel/icons'
-import { Q, OBJECTIFS, R_OBJECTIF, AGES, ACTIVITES, FREINS, R_FREINS, TEMPS, REPAS, EXCLUS, ESSAIS, R_ESSAI, LOAD, RESULT, PROOF, PRICING, DONE } from '../funnel/script'
+import { Q, OK, OBJECTIFS, AGES, ACTIVITES, FREINS, TEMPS, REPAS, EXCLUS, ESSAIS, LOAD, RESULT, PROOF, PRICING, DONE } from '../funnel/script'
 import { speak, stop, onSpeaking, hasVoice } from '../funnel/voice'
 import { sfx, setSfx } from '../funnel/sfx'
 import { needs, matching, firstDay, projection, profile, ready } from '../funnel/plan'
@@ -13,12 +13,14 @@ import { Stack } from './Recipes'
 import { IPhone } from '../phone'
 import { Ruler, Carousel, StopSlider, SwipeDeck, DayBuilder, PhotoToggles } from '../funnel/inputs'
 
-const QUESTIONS = ['prenom', 'objectif', 'r-objectif', 'proof', 'sexe', 'age', 'mesures', 'cible', 'activite', 'login', 'freins', 'r-freins', 'temps', 'repas', 'exclus', 'essai', 'r-essai']
+const QUESTIONS = ['prenom', 'objectif', 'proof', 'sexe', 'age', 'mesures', 'cible', 'activite', 'login', 'freins', 'temps', 'repas', 'exclus', 'essai']
 const flowOf = (a) => [...QUESTIONS.filter((s) => !(s === 'cible' && a.objectif === 'maintien')), 'load', 'result', 'pricing', 'pay', 'done']
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const fdateLong = (d) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 const kg = (n) => fmt(n, n % 1 ? 1 : 0) + ' kg'
 const PICK_DELAY = 720, LEAVE = 300
+// Durée de la confirmation : assez pour lire la phrase, jamais plus de 3 s
+const okTime = (t) => (reduced() ? 1400 : Math.min(3000, 1500 + t.length * 22))
 
 // Adresse e-mail : on dit simplement ce qu'il manque, sans parler d'erreur
 const TYPO = { 'gmial.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gmail.con': 'gmail.com', 'hotmal.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'yahoo.con': 'yahoo.com', 'outlok.com': 'outlook.com', 'icloud.con': 'icloud.com' }
@@ -39,9 +41,6 @@ function emailHint(v) {
 
 function linesFor(step, a) {
   if (Q[step]) return [{ id: 'q-' + step, text: Q[step].q(a) }]
-  if (step === 'r-objectif') return [{ id: 'r-objectif-' + a.objectif, text: R_OBJECTIF[a.objectif] }]
-  if (step === 'r-essai') return [{ id: 'r-essai-' + a.essai, text: R_ESSAI[a.essai] }]
-  if (step === 'r-freins') return !a.freins.length ? [{ id: 'r-freins-none', text: R_FREINS.none }] : [{ id: 'r-freins', text: R_FREINS.say }, ...FREINS.filter(([k]) => a.freins.includes(k)).map(([k, , t]) => ({ id: 'frein-' + k, text: t }))]
   const S = { load: LOAD, result: RESULT, proof: PROOF, pricing: PRICING, done: DONE }[step]
   return S ? [{ id: step, text: S.say }] : []
 }
@@ -314,6 +313,7 @@ export default function Funnel() {
   const [plan, setPlan] = useState('programme')
   const [email, setEmail] = useState(''), [pwd, setPwd] = useState(''), [err, setErr] = useState('')
   const busy = useRef(false)
+  const [toast, setToast] = useState(null)
   const flow = useMemo(() => flowOf(a), [a.objectif])
   const hint = emailHint(email), emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) && !/\s/.test(email.trim())
   const [shown, setShown] = useState(false)
@@ -340,11 +340,18 @@ export default function Funnel() {
   const next = () => go(1)
   const back = () => { if (!busy.current) { busy.current = true; go(-1) } }
   // Une réponse choisie : petit son, case cochée, puis question suivante
-  const pick = (k) => (v) => {
+  // Réponse validée : une phrase qui conforte le choix s'affiche en bas, puis question suivante
+  const affirm = (k, patch = {}) => {
     if (busy.current) return
-    busy.current = true; sfx.select(); up({ [k]: v })
-    setTimeout(next, reduced() ? 150 : PICK_DELAY)
+    busy.current = true
+    const na = { ...a, ...patch }; up(patch)
+    const text = OK[k]?.(na, na.exclus.length ? matching(na).all.length : null)
+    if (!text) { setTimeout(next, reduced() ? 150 : PICK_DELAY); return }
+    const ms = okTime(text)
+    setTimeout(() => { setToast({ text, ms, id: Date.now() }); sfx.toggle(); if (sound && hasVoice()) speak([{ id: 'ok', text }]) }, reduced() ? 0 : 260)
+    setTimeout(() => { next(); setTimeout(() => setToast(null), LEAVE + 200) }, ms)
   }
+  const pick = (k) => (v) => { if (!busy.current) { sfx.select(); affirm(k, { [k]: v }) } }
   const toggleSound = () => { const v = !sound; setSound(v); setSfx(v); if (!v) stop(); else { sfx.toggle(); speak(linesFor(step, a)) } }
 
   const opts = { objectif: OBJECTIFS, sexe: [['F'], ['H']], age: AGES, temps: TEMPS, essai: ESSAIS }[step]
@@ -372,7 +379,7 @@ export default function Funnel() {
   switch (step) {
     case 'prenom':
       body = (
-        <form id="f-name" onSubmit={(e) => { e.preventDefault(); if (a.prenom.trim()) next() }}>
+        <form id="f-name" onSubmit={(e) => { e.preventDefault(); if (a.prenom.trim()) affirm('prenom', { prenom: a.prenom.trim() }) }}>
           {H(Q.prenom.q(a))}<Sub k="prenom" />
           <label className="sr" htmlFor="f-prenom">Ton prénom</label>
           <div className="f-field glass"><input id="f-prenom" className="f-input" autoComplete="given-name" autoCapitalize="words" enterKeyHint="next" maxLength={30} value={a.prenom} onChange={(e) => up({ prenom: e.target.value.replace(/^\s+/, '') })} placeholder="Ton prénom" autoFocus /></div>
@@ -382,21 +389,11 @@ export default function Funnel() {
       action = <Btn type="submit" form="f-name" ok={!!a.prenom.trim()}>Je continue</Btn>
       break
     case 'objectif': body = <>{H(Q.objectif.q(a))}<Sub k="objectif" /><Choice options={OBJECTIFS} value={a.objectif} onPick={pick('objectif')} /></>; break
-    case 'r-objectif': case 'r-essai': case 'r-freins':
-      body = (
-        <div className="f-react glass">
-          <p className="react-who"><Wave on={talk} /><span>{step === 'r-objectif' ? 'Ton objectif' : step === 'r-essai' ? 'Ton parcours' : 'Ce qui change pour toi'}</span></p>
-          <h1 tabIndex={-1} className={'f-say' + (step === 'r-freins' && a.freins.length ? ' sm' : '')}>{step === 'r-objectif' ? R_OBJECTIF[a.objectif] : step === 'r-essai' ? R_ESSAI[a.essai] : a.freins.length ? R_FREINS.say : R_FREINS.none}</h1>
-          {step === 'r-freins' && <ul className="said">{FREINS.filter(([k]) => a.freins.includes(k)).map(([k, t, ans, ic]) => <li key={k}><span className="opt-ic"><QIcon name={ic} size={30} /></span><div><b>« {t} »</b><span>{ans}</span></div></li>)}</ul>}
-        </div>
-      )
-      action = <Btn>Je continue</Btn>
-      break
     case 'sexe': body = <>{H(Q.sexe.q(a))}<Sub k="sexe" /><Choice cols options={[['F', 'Une femme', '', 'femme'], ['H', 'Un homme', '', 'homme']]} value={a.sexe} onPick={pick('sexe')} /></>; break
     case 'age': body = <>{H(Q.age.q(a))}<Sub k="age" /><Carousel label="Tranche d’âge" options={AGES.map(([v, t]) => [v, t.replace(' ans', '').replace(' et plus', '+').replace(' à ', '–'), v === '55' ? 'ans et plus' : 'ans'])} value={a.age} onPick={pick('age')} /></>; break
     case 'mesures':
       body = <>{H(Q.mesures.q(a))}<Sub k="mesures" /><div className="dials"><Ruler label="Taille" unit="cm" value={a.taille} min={140} max={210} onChange={(v) => up({ taille: v })} /><Ruler label="Poids" unit="kg" value={a.poids} min={40} max={180} step={0.5} onChange={(v) => up({ poids: v })} /></div></>
-      action = <Btn onClick={() => { if (a.cible == null || a.objectif === 'maintien') up({ cible: a.objectif === 'masse' ? a.poids + 4 : a.objectif === 'perte' ? Math.round(a.poids * 0.92) : null }); next() }}>Je continue</Btn>
+      action = <Btn onClick={() => affirm('mesures', a.cible == null || a.objectif === 'maintien' ? { cible: a.objectif === 'masse' ? a.poids + 4 : a.objectif === 'perte' ? Math.round(a.poids * 0.92) : null } : {})}>Je continue</Btn>
       break
     case 'cible':
       body = (
@@ -405,15 +402,15 @@ export default function Funnel() {
           <p className={'f-delta' + (cibleOk ? '' : ' err')} aria-live="polite">{cibleOk ? <>Soit <b className="num">{kg(Math.abs(delta))}</b> à {a.objectif === 'masse' ? 'prendre' : 'perdre'}.</> : a.objectif === 'masse' ? 'Pour une prise de muscle, vise un poids au-dessus de ton poids actuel.' : 'Pour perdre du gras, vise un poids en dessous de ton poids actuel.'}</p>
         </>
       )
-      action = <Btn ok={cibleOk}>Je continue</Btn>
+      action = <Btn ok={cibleOk} onClick={() => affirm('cible')}>Je continue</Btn>
       break
     case 'activite':
       body = <>{H(Q.activite.q(a))}<Sub k="activite" /><StopSlider label="Séances par semaine" stops={ACTIVITES.map((x, k) => [...x, ['0', '1–2', '3–4', '5+'][k]])} value={a.activite || '1.375'} onChange={(v) => up({ activite: v })} /></>
-      action = <Btn onClick={() => { if (!a.activite) up({ activite: '1.375' }); next() }}>Je continue</Btn>
+      action = <Btn onClick={() => affirm('activite', { activite: a.activite || '1.375' })}>Je continue</Btn>
       break
     case 'login':
       body = (
-        <form id="f-login" onSubmit={(e) => { e.preventDefault(); const typo = hint.startsWith('Tu voulais'); if (emailOk && pwd && (!typo || shown)) { sfx.success(); next() } setShown(true) }} noValidate>
+        <form id="f-login" onSubmit={(e) => { e.preventDefault(); const typo = hint.startsWith('Tu voulais'); if (emailOk && pwd && (!typo || shown)) { sfx.success(); affirm('login') } setShown(true) }} noValidate>
           {H(Q.login.q(a))}<Sub k="login" />
           <div className="login glass">
             <label className="lg-f"><span>Adresse e-mail</span><input type="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => email && setShown(true)} placeholder="prenom@exemple.fr" aria-describedby="lg-hint" /></label>
@@ -426,21 +423,21 @@ export default function Funnel() {
       action = <Btn type="submit" form="f-login">Je crée mon compte</Btn>
       break
     case 'freins':
-      body = <>{H(Q.freins.q(a))}<Sub k="freins" /><SwipeDeck items={FREINS} onDone={(v) => { up({ freins: v }); setTimeout(next, 200) }} /></>
+      body = <>{H(Q.freins.q(a))}<Sub k="freins" /><SwipeDeck items={FREINS} onDone={(v) => affirm('freins', { freins: v })} /></>
       break
     case 'temps': body = <>{H(Q.temps.q(a))}<Sub k="temps" /><Choice options={TEMPS} value={a.temps} onPick={pick('temps')} /></>; break
     case 'repas':
       body = <>{H(Q.repas.q(a))}<Sub k="repas" /><DayBuilder n={+(a.repas || 4)} onChange={(v) => up({ repas: String(v) })} /></>
-      action = <Btn onClick={() => { if (!a.repas) up({ repas: '4' }); next() }}>Je garde {a.repas || 4} repas</Btn>
+      action = <Btn onClick={() => affirm('repas', { repas: a.repas || '4' })}>Je garde {a.repas || 4} repas</Btn>
       break
     case 'exclus':
       body = (
         <>{H(Q.exclus.q(a))}<Sub k="exclus" />
-          <PhotoToggles options={EXCLUS} value={a.exclus} none="rien" onChange={(v) => up({ exclus: v })} onNone={() => { if (!busy.current) { busy.current = true; setTimeout(next, reduced() ? 150 : PICK_DELAY) } }} />
+          <PhotoToggles options={EXCLUS} value={a.exclus} none="rien" onChange={(v) => up({ exclus: v })} onNone={() => affirm('exclus', { exclus: ['rien'] })} />
           <p className="f-delta" aria-live="polite">{nMatch !== null ? <><b className="num">{nMatch}</b> recettes te correspondent.</> : ' '}</p>
         </>
       )
-      action = <Btn ok={a.exclus.length > 0}>Je continue</Btn>
+      action = <Btn ok={a.exclus.length > 0} onClick={() => affirm('exclus')}>Je continue</Btn>
       break
     case 'essai': body = <>{H(Q.essai.q(a))}<Sub k="essai" /><Choice options={ESSAIS} value={a.essai} onPick={pick('essai')} /></>; break
     case 'load': body = <Loading a={a} onDone={next} />; break
@@ -463,7 +460,7 @@ export default function Funnel() {
   const wide = ['load', 'result', 'pricing', 'pay', 'done'].includes(step)
   const pct = qi >= 0 ? (qi + 1) / qn.length : 1
   return (
-    <div className={'funnel' + (wide ? ' wide' : '') + ' st-' + step}>
+    <div className={'funnel' + (wide ? ' wide' : '') + (toast ? ' toasting' : '') + ' st-' + step}>
       <QDefs />
       <Backdrop i={i} />
       <header className="f-top">
@@ -485,6 +482,9 @@ export default function Funnel() {
           {!wide && <Live a={a} />}
         </div>
       </main>
+      <div className="f-toast-wrap" role="status" aria-live="polite">
+        {toast && <div className="f-toast glass" key={toast.id} style={{ '--ms': toast.ms + 'ms' }}><span className="f-toast-ic"><Icon name="check" size={18} /></span><p>{toast.text}</p><i aria-hidden="true" /></div>}
+      </div>
     </div>
   )
 }

@@ -7,11 +7,6 @@ export const OBJECTIFS = [
   ['masse', 'Prendre du muscle', 'Prendre du poids proprement, sans gras en trop', 'dumbbell'],
   ['maintien', 'Garder mon poids', 'Mieux manger et rester en forme', 'balance'],
 ]
-export const R_OBJECTIF = {
-  perte: 'Pour perdre du gras, tu n’as pas besoin de manger moins de tout. Il te faut la bonne quantité, et assez de protéines pour garder ton muscle. C’est exactement ce qu’on va calculer.',
-  masse: 'Le muscle se construit autant dans l’assiette qu’à la salle. Sans un léger surplus chaque jour, tes séances ne paient pas. On va chiffrer ce surplus.',
-  maintien: 'Garder ton poids en mangeant mieux, c’est un excellent point de départ. On va trouver ton niveau de maintien et le remplir avec des repas qui te plaisent.',
-}
 
 export const AGES = [['18', '18 à 24 ans', 21], ['25', '25 à 34 ans', 30], ['35', '35 à 44 ans', 40], ['45', '45 à 54 ans', 50], ['55', '55 ans et plus', 60]]
 
@@ -30,7 +25,6 @@ export const FREINS = [
   ['assez', 'J’ai du mal à manger assez', 'Tes calories sont réparties sur plusieurs repas, avec des recettes riches et faciles à avaler.', 'cutlery'],
   ['lache', 'Je lâche au bout de quelques semaines', 'Ta courbe de poids te montre chaque progrès. Avec la formule Coaching, Myfit suit ta fiche et te relance.', 'battery'],
 ]
-export const R_FREINS = { say: 'Je t’ai bien entendu. Voilà ce qui change pour toi.', none: 'Rien ne coince ? Parfait. On garde ce qui marche, et on ajoute les bonnes quantités.' }
 
 export const TEMPS = [['15', 'Moins de 15 minutes', 'Je veux du rapide', 'timer1'], ['30', '15 à 30 minutes', 'Le temps d’une vraie recette', 'timer2'], ['99', 'J’aime prendre mon temps', 'Cuisiner me détend', 'timer4']]
 
@@ -44,17 +38,11 @@ export const ESSAIS = [
   ['regime', 'Avec un régime strict', 'Des interdits, puis tout revient', 'lock'],
   ['coach', 'Avec un coach', 'J’ai déjà été suivi', 'whistle'],
 ]
-export const R_ESSAI = {
-  jamais: 'Tu pars sans mauvaises habitudes, c’est une chance. Je te guide pas à pas : chaque jour, tu sais quoi manger.',
-  appli: 'Tout noter à la main, ça lasse vite. Ici, ta semaine est déjà remplie : tu valides, ou tu changes une recette.',
-  regime: 'Un régime strict tient quelques semaines, puis tout revient. Ici, rien n’est interdit : tout est une question de quantités.',
-  coach: 'Tu sais ce que ça change d’être suivi. Avec la formule Coaching, Myfit voit ta fiche et te répond directement.',
-}
 
 // Questions : `q` (affichée, peut contenir le prénom) et `say` (lue par la voix)
 export const Q = {
   prenom: { q: () => 'Pour commencer, comment tu t’appelles ?', say: 'Pour commencer, comment tu t’appelles ?', sub: 'Ton prénom suffit.' },
-  objectif: { q: (a) => `Enchantée, ${a.prenom}. Qu’est-ce qui t’amène ?`, say: 'Enchantée. Qu’est-ce qui t’amène ?', sub: 'Choisis ce qui compte le plus pour toi en ce moment.' },
+  objectif: { q: (a) => `${a.prenom}, qu’est-\u2060ce qui t’amène ?`, say: 'Qu’est-ce qui t’amène ?', sub: 'Choisis ce qui compte le plus pour toi en ce moment.' },
   sexe: { q: () => 'Pour calculer ton métabolisme, tu es…', say: 'Pour calculer ton métabolisme, tu es une femme, ou un homme ?', sub: 'À poids égal, les besoins ne sont pas les mêmes. La formule en tient compte.' },
   age: { q: () => 'Quelle est ta tranche d’âge ?', say: 'Quelle est ta tranche d’âge ?', sub: 'Le métabolisme ralentit un peu avec les années : je l’intègre au calcul.' },
   mesures: { q: () => 'Ta taille et ton poids aujourd’hui ?', say: 'Quelles sont ta taille et ton poids, aujourd’hui ? Fais glisser les réglettes.', sub: 'Fais glisser les réglettes. Personne d’autre ne voit ces chiffres sans ton accord.' },
@@ -66,6 +54,34 @@ export const Q = {
   exclus: { q: () => 'Touche ce que tu ne manges pas.', say: 'Y a-t-il des aliments que tu ne manges pas ? Touche-les.', sub: 'Je retire les recettes qui en contiennent.' },
   login: { q: (a) => `${a.prenom}, je sauvegarde ton profil.`, say: 'Je sauvegarde ton profil. Entre ton adresse e-mail et choisis un mot de passe.', sub: 'Ton programme se calcule déjà. Crée ton compte pour ne rien perdre.' },
   essai: { q: () => 'Tu as déjà essayé de suivre ton alimentation ?', say: 'As-tu déjà essayé de suivre ton alimentation ?', sub: 'Il n’y a pas de mauvaise réponse.' },
+}
+
+// Après chaque réponse : une phrase courte qui conforte le choix, affichée quelques secondes en bas de l'écran.
+// `a` contient déjà la nouvelle réponse ; `n` = nombre de recettes qui correspondent (étape exclus).
+const one = (n, s, p) => (n > 1 ? p : s)
+export const OK = {
+  prenom: (a) => `Enchantée, ${a.prenom}. Deux minutes, et ton programme est prêt.`,
+  objectif: (a) => ({
+    perte: 'Bon choix : on vise le gras, et on protège ton muscle.',
+    masse: 'Bien vu : on va nourrir tes séances, au gramme près.',
+    maintien: 'Bonne base : on garde ton poids, avec des repas qui te plaisent.',
+  })[a.objectif],
+  sexe: () => 'Noté : ton calcul part de là.',
+  age: (a) => (+a.age < 25 ? 'Parfait : à ton âge, le corps répond vite aux bons apports.' : +a.age < 45 ? 'Noté : j’ajuste ton métabolisme à ton âge.' : 'Noté : je garde assez de protéines pour protéger tes muscles.'),
+  mesures: () => 'Merci : c’est la base de tout ton calcul.',
+  cible: () => 'Objectif noté : je te montre bientôt la date pour l’atteindre.',
+  activite: (a) => (a.activite === '1.2' ? 'Aucun souci : ton programme marche aussi sans sport.' : 'Bien : tes séances comptent dans ton total du jour.'),
+  login: () => 'Compte créé : ton profil est sauvegardé.',
+  freins: (a) => (!a.freins.length ? 'Rien ne coince, parfait : on garde ce qui marche.' : one(a.freins.length, 'Bien noté : ton programme répond à ce point.', 'Bien noté : ton programme répond à chacun de ces points.')),
+  temps: (a) => ({ 15: 'Parfait : les recettes express passent en premier.', 30: 'Bon équilibre : des recettes rapides et des plats complets.', 99: 'Tant mieux : les recettes les plus gourmandes sont pour toi.' })[a.temps],
+  repas: (a) => `${a.repas} repas, noté : ton total se répartit sur ta journée.`,
+  exclus: (a, n) => (!a.exclus.length || a.exclus.includes('rien') ? 'Parfait : les 669 recettes sont pour toi.' : `${n} recettes te correspondent : de quoi varier tous les jours.`),
+  essai: (a) => ({
+    jamais: 'Tu pars sans mauvaises habitudes : c’est une chance.',
+    appli: 'Ici, rien à noter : ta semaine est déjà remplie.',
+    regime: 'Bonne nouvelle : ici, rien n’est interdit.',
+    coach: 'Tu sais ce que ça change : Myfit peut te suivre aussi.',
+  })[a.essai],
 }
 
 export const LOAD = { say: 'Merci. Je prépare ton programme.' }
@@ -82,10 +98,7 @@ export const DONE = { say: 'Bienvenue dans Nutri-Sport. Ton programme t’attend
 
 // Toutes les phrases lues, avec un identifiant stable (= nom du fichier audio)
 export function voiceLines() {
-  const L = { proof: PROOF.say, 'r-freins-none': R_FREINS.none, load: LOAD.say, result: RESULT.say, pricing: PRICING.say, done: DONE.say, 'r-freins': R_FREINS.say }
+  const L = { proof: PROOF.say, load: LOAD.say, result: RESULT.say, pricing: PRICING.say, done: DONE.say }
   for (const [k, v] of Object.entries(Q)) L['q-' + k] = v.say
-  for (const [k, v] of Object.entries(R_OBJECTIF)) L['r-objectif-' + k] = v
-  for (const [k, v] of Object.entries(R_ESSAI)) L['r-essai-' + k] = v
-  for (const [k, , a] of FREINS) L['frein-' + k] = a
   return L
 }
