@@ -30,7 +30,7 @@ export const FREINS = [
   ['assez', 'J’ai du mal à manger assez', 'Tes calories sont réparties sur plusieurs repas, avec des recettes riches et faciles à avaler.', 'cutlery'],
   ['lache', 'Je lâche au bout de quelques semaines', 'Ta courbe de poids te montre chaque progrès. Avec la formule Coaching, Myfit suit ta fiche et te relance.', 'battery'],
 ]
-export const R_FREINS = { say: 'Je t’ai bien entendu. Voilà ce qui change pour toi.' }
+export const R_FREINS = { say: 'Je t’ai bien entendu. Voilà ce qui change pour toi.', none: 'Rien ne coince ? Parfait. On garde ce qui marche, et on ajoute les bonnes quantités.' }
 
 export const TEMPS = [['15', 'Moins de 15 minutes', 'Je veux du rapide', 'timer1'], ['30', '15 à 30 minutes', 'Le temps d’une vraie recette', 'timer2'], ['99', 'J’aime prendre mon temps', 'Cuisiner me détend', 'timer4']]
 
@@ -56,14 +56,15 @@ export const Q = {
   prenom: { q: () => 'Pour commencer, comment tu t’appelles ?', say: 'Pour commencer, comment tu t’appelles ?', sub: 'Ton prénom suffit.' },
   objectif: { q: (a) => `Enchantée, ${a.prenom}. Qu’est-ce qui t’amène ?`, say: 'Enchantée. Qu’est-ce qui t’amène ?', sub: 'Choisis ce qui compte le plus pour toi en ce moment.' },
   sexe: { q: () => 'Pour calculer ton métabolisme, tu es…', say: 'Pour calculer ton métabolisme, tu es une femme, ou un homme ?', sub: 'À poids égal, les besoins ne sont pas les mêmes. La formule en tient compte.' },
-  age: { q: () => 'Quelle est ta tranche d’âge ?', say: 'Quelle est ta tranche d’âge ?', sub: 'Le métabolisme ralentit un peu avec les années. Je l’intègre au calcul.' },
-  mesures: { q: () => 'Ta taille et ton poids aujourd’hui ?', say: 'Quelles sont ta taille et ton poids, aujourd’hui ?', sub: 'Ils servent au calcul. Personne d’autre ne les voit sans ton accord.' },
+  age: { q: () => 'Quelle est ta tranche d’âge ?', say: 'Quelle est ta tranche d’âge ?', sub: 'Fais défiler et touche la tienne. Le métabolisme ralentit un peu avec les années : je l’intègre au calcul.' },
+  mesures: { q: () => 'Ta taille et ton poids aujourd’hui ?', say: 'Quelles sont ta taille et ton poids, aujourd’hui ? Fais glisser les réglettes.', sub: 'Fais glisser les réglettes. Personne d’autre ne voit ces chiffres sans ton accord.' },
   cible: { q: (a) => (a.objectif === 'masse' ? 'Et quel poids tu vises ?' : 'Et quel poids tu aimerais atteindre ?'), say: 'Et quel poids tu aimerais atteindre ?', sub: 'Vise un objectif réaliste. Tu pourras le changer à tout moment.' },
-  activite: { q: () => 'Combien de séances de sport par semaine ?', say: 'Combien de séances de sport fais-tu par semaine ?', sub: 'Marche, salle, course, foot : tout compte.' },
-  freins: { q: () => 'Qu’est-ce qui coince le plus aujourd’hui ?', say: 'Qu’est-ce qui coince le plus, aujourd’hui ?', sub: 'Choisis tout ce qui te parle.' },
+  activite: { q: () => 'Combien de séances de sport par semaine ?', say: 'Combien de séances de sport fais-tu par semaine ?', sub: 'Fais glisser le curseur. Marche, salle, course, foot : tout compte.' },
+  freins: { q: () => 'Ça te parle ?', say: 'Est-ce que ça te parle ? Glisse à droite si c’est toi, à gauche sinon.', sub: 'Glisse à droite si c’est toi, à gauche sinon.' },
   temps: { q: () => 'Combien de temps tu as pour cuisiner un repas ?', say: 'Combien de temps as-tu pour cuisiner un repas ?', sub: 'Je mets en avant les recettes qui tiennent dans ce temps.' },
-  repas: { q: () => 'Combien de repas par jour te conviennent ?', say: 'Combien de repas par jour te conviennent ?', sub: 'Ton quota est réparti sur ce nombre de repas.' },
-  exclus: { q: () => 'Il y a des aliments que tu ne manges pas ?', say: 'Y a-t-il des aliments que tu ne manges pas ?', sub: 'Je retire les recettes qui en contiennent.' },
+  repas: { q: () => 'Construis ta journée type.', say: 'Construis ta journée type : combien de repas par jour te conviennent ?', sub: 'Ajoute ou retire un repas. Ton quota se répartit dessus.' },
+  exclus: { q: () => 'Touche ce que tu ne manges pas.', say: 'Y a-t-il des aliments que tu ne manges pas ? Touche-les.', sub: 'Je retire les recettes qui en contiennent.' },
+  login: { q: (a) => `${a.prenom}, je sauvegarde ton profil.`, say: 'Je sauvegarde ton profil. Entre ton adresse e-mail et choisis un mot de passe.', sub: 'Ton programme se calcule déjà. Crée ton compte pour ne rien perdre.' },
   essai: { q: () => 'Tu as déjà essayé de suivre ton alimentation ?', say: 'As-tu déjà essayé de suivre ton alimentation ?', sub: 'Il n’y a pas de mauvaise réponse.' },
 }
 
@@ -73,6 +74,7 @@ export const RESULT = { say: 'Ton programme est prêt. Voici tes chiffres, et ta
 export const PROOF = {
   membres: '10 000',
   say: 'Tu ne te lances pas seul. Plus de dix mille personnes ont déjà rejoint le programme de Myfit. Il a un mot pour toi.',
+  goal: { perte: 'Perdre du gras sans perdre de muscle : le programme est construit pour ça, au gramme près.', masse: 'Prendre du muscle proprement, c’est ce que Myfit fait lui-même depuis trois ans.', maintien: 'Garder son poids en mangeant mieux : c’est la base de tout le programme.' },
   quote: 'Quand j’ai commencé la musculation, je ne savais pas quoi manger. Je mangeais trop peu les jours d’entraînement, et toujours les mêmes plats. J’ai créé Nutri-Sport pour que tu n’aies plus à deviner. Suis ton programme deux semaines, pèse-toi, et regarde ta courbe : c’est là que tout commence.',
 }
 export const PRICING = { say: 'Dernière étape : choisis ta formule. Tu peux arrêter quand tu veux.' }
@@ -80,7 +82,7 @@ export const DONE = { say: 'Bienvenue dans Nutri-Sport. Ton programme t’attend
 
 // Toutes les phrases lues, avec un identifiant stable (= nom du fichier audio)
 export function voiceLines() {
-  const L = { proof: PROOF.say, load: LOAD.say, result: RESULT.say, pricing: PRICING.say, done: DONE.say, 'r-freins': R_FREINS.say }
+  const L = { proof: PROOF.say, 'r-freins-none': R_FREINS.none, load: LOAD.say, result: RESULT.say, pricing: PRICING.say, done: DONE.say, 'r-freins': R_FREINS.say }
   for (const [k, v] of Object.entries(Q)) L['q-' + k] = v.say
   for (const [k, v] of Object.entries(R_OBJECTIF)) L['r-objectif-' + k] = v
   for (const [k, v] of Object.entries(R_ESSAI)) L['r-essai-' + k] = v

@@ -24,8 +24,9 @@ export function matching(a) {
   return { all, quick }
 }
 
-const SLOTS = { 3: ['pd', 'de', 'di'], 4: ['pd', 'de', 'co', 'di'], 5: ['pd', 'co', 'de', 'co2', 'di'], 6: ['pd', 'co', 'de', 'co2', 'di', 'cl'] }
+export const SLOTS = { 3: ['pd', 'de', 'di'], 4: ['pd', 'de', 'co2', 'di'], 5: ['pd', 'co', 'de', 'co2', 'di'], 6: ['pd', 'co', 'de', 'co2', 'di', 'cl'] }
 const SHARE = { pd: 25, co: 10, de: 32, co2: 10, di: 28, cl: 8 }
+export const SLOT_TIME = { pd: '7 h 30', co: '10 h', de: '12 h 30', co2: '16 h 30', di: '19 h 30', cl: '21 h 30' }
 export const SLOT_LABEL = { pd: 'Petit-déjeuner', co: 'Collation du matin', de: 'Déjeuner', co2: 'Collation de l’après-midi', di: 'Dîner', cl: 'Collation du soir' }
 
 // Une recette par repas, au plus près de la part du quota, avec un nombre de portions par demi-portion.

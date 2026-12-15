@@ -11,19 +11,37 @@ import { useStore } from '../store'
 import { Logo, Ring, MacroBars, Num, fmt } from '../ui'
 import { Stack } from './Recipes'
 import { IPhone } from '../phone'
+import { Ruler, Carousel, StopSlider, SwipeDeck, DayBuilder, PhotoToggles } from '../funnel/inputs'
 
-const QUESTIONS = ['prenom', 'objectif', 'r-objectif', 'sexe', 'age', 'mesures', 'cible', 'activite', 'freins', 'r-freins', 'temps', 'repas', 'exclus', 'essai', 'r-essai']
-const flowOf = (a) => [...QUESTIONS.filter((s) => !(s === 'cible' && a.objectif === 'maintien')), 'load', 'result', 'proof', 'pricing', 'pay', 'done']
+const QUESTIONS = ['prenom', 'objectif', 'r-objectif', 'proof', 'sexe', 'age', 'mesures', 'cible', 'activite', 'login', 'freins', 'r-freins', 'temps', 'repas', 'exclus', 'essai', 'r-essai']
+const flowOf = (a) => [...QUESTIONS.filter((s) => !(s === 'cible' && a.objectif === 'maintien')), 'load', 'result', 'pricing', 'pay', 'done']
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const fdateLong = (d) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 const kg = (n) => fmt(n, n % 1 ? 1 : 0) + ' kg'
 const PICK_DELAY = 720, LEAVE = 300
 
+// Adresse e-mail : on dit simplement ce qu'il manque, sans parler d'erreur
+const TYPO = { 'gmial.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gmail.con': 'gmail.com', 'hotmal.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'yahoo.con': 'yahoo.com', 'outlok.com': 'outlook.com', 'icloud.con': 'icloud.com' }
+function emailHint(v) {
+  const e = v.trim()
+  if (!e) return 'Entre ton adresse e-mail pour retrouver ton programme.'
+  if (/\s/.test(e)) return 'Retire l’espace dans ton adresse.'
+  const at = e.split('@').length - 1
+  if (at === 0) return 'Il manque le @, par exemple prenom@gmail.com.'
+  if (at > 1) return 'Ton adresse contient deux @ : garde-en un seul.'
+  const [u, d] = e.split('@')
+  if (!u) return 'Ajoute ton identifiant avant le @.'
+  if (!d) return 'Ajoute le domaine après le @, par exemple gmail.com.'
+  if (!/\.[^.]{2,}$/.test(d)) return `Il manque la fin de l’adresse après ${d}, par exemple .com ou .fr.`
+  if (TYPO[d.toLowerCase()]) return `Tu voulais peut-être dire ${u}@${TYPO[d.toLowerCase()]} ?`
+  return ''
+}
+
 function linesFor(step, a) {
   if (Q[step]) return [{ id: 'q-' + step, text: Q[step].q(a) }]
   if (step === 'r-objectif') return [{ id: 'r-objectif-' + a.objectif, text: R_OBJECTIF[a.objectif] }]
   if (step === 'r-essai') return [{ id: 'r-essai-' + a.essai, text: R_ESSAI[a.essai] }]
-  if (step === 'r-freins') return [{ id: 'r-freins', text: R_FREINS.say }, ...FREINS.filter(([k]) => a.freins.includes(k)).map(([k, , t]) => ({ id: 'frein-' + k, text: t }))]
+  if (step === 'r-freins') return !a.freins.length ? [{ id: 'r-freins-none', text: R_FREINS.none }] : [{ id: 'r-freins', text: R_FREINS.say }, ...FREINS.filter(([k]) => a.freins.includes(k)).map(([k, , t]) => ({ id: 'frein-' + k, text: t }))]
   const S = { load: LOAD, result: RESULT, proof: PROOF, pricing: PRICING, done: DONE }[step]
   return S ? [{ id: step, text: S.say }] : []
 }
@@ -202,7 +220,8 @@ function Result({ a, cal, day }) {
 function Proof({ a }) {
   return (
     <div className="f-proof">
-      <h1 tabIndex={-1} className="f-q big">Tu ne te lances pas seul, {a.prenom}.</h1>
+      <h1 tabIndex={-1} className="f-q">Tu ne te lances pas seul, {a.prenom}.</h1>
+      <p className="f-sub">{PROOF.goal[a.objectif]}</p>
       <div className="pf-stats">
         <div className="pf-stat glass"><b className="num">{PROOF.membres}<span>+</span></b><p>personnes ont rejoint le programme de Myfit</p></div>
         <div className="pf-stat glass"><b className="num">669</b><p>recettes pour la prise de masse et la perte de poids</p></div>
@@ -210,7 +229,7 @@ function Proof({ a }) {
       <figure className="pf-quote glass">
         <img src="/myfit-full.webp" alt="Myfit, coach nutrition et sport" width="800" height="1200" />
         <div>
-          <span className="pf-mark" aria-hidden="true"><svg width="34" height="26" viewBox="0 0 34 26"><path d="M0 26V15.6C0 6.8 4.6 1.6 13.4 0l1.4 4.2C9.6 5.6 7.4 8.8 7.2 13H14v13Zm19 0V15.6C19 6.8 23.6 1.6 32.4 0l1.4 4.2c-5.2 1.4-7.4 4.6-7.6 8.8H33v13Z" /></svg></span>
+          <span className="pf-mark" aria-hidden="true"><svg width="30" height="23" viewBox="0 0 34 26"><path d="M0 26V15.6C0 6.8 4.6 1.6 13.4 0l1.4 4.2C9.6 5.6 7.4 8.8 7.2 13H14v13Zm19 0V15.6C19 6.8 23.6 1.6 32.4 0l1.4 4.2c-5.2 1.4-7.4 4.6-7.6 8.8H33v13Z" /></svg></span>
           <blockquote>{a.prenom}, {PROOF.quote.charAt(0).toLowerCase() + PROOF.quote.slice(1)}</blockquote>
           <figcaption><b>Myfit</b><span>Coach nutrition et sport, créateur de Nutri-Sport</span></figcaption>
         </div>
@@ -249,18 +268,17 @@ function Pricing({ a, onPick }) {
   )
 }
 
-function Pay({ a, plan, setPlan, email, setEmail, err, setErr, onDone }) {
+function Pay({ a, plan, setPlan, email, onDone }) {
   const p = planById(plan)
   return (
-    <form id="f-pay" className="f-pay" onSubmit={(e) => { e.preventDefault(); onDone() }} noValidate>
-      <h1 tabIndex={-1} className="f-q">Je crée ton compte, {a.prenom}.</h1>
+    <form id="f-pay" className="f-pay" onSubmit={(e) => { e.preventDefault(); onDone() }}>
+      <h1 tabIndex={-1} className="f-q">Dernière étape, {a.prenom}.</h1>
       <div className="pay-sum glass">
         <div><small className="mu">Ta formule</small><b>{p.n}</b></div>
         <div className="r"><b className="num">{fmt(perDay(p.m), 2)} € <small>par jour</small></b><small className="mu">{eur(p.m)} par mois</small></div>
       </div>
       <div className="pay-switch glass" role="radiogroup" aria-label="Formule">{PLANS.map((x) => <button key={x.id} type="button" role="radio" aria-checked={plan === x.id} className={plan === x.id ? 'on' : ''} onClick={() => { sfx.toggle(); setPlan(x.id) }}>{x.n}</button>)}</div>
-      <label className="fld big"><span>Ton adresse e-mail</span><input type="email" autoComplete="email" inputMode="email" enterKeyHint="done" value={email} onChange={(e) => { setEmail(e.target.value); setErr('') }} aria-invalid={!!err} aria-describedby="pay-err" placeholder="prenom@exemple.fr" /></label>
-      <p id="pay-err" className="err small" role="alert">{err}</p>
+      <p className="pay-acc glass"><Icon name="check" size={16} />Compte créé : <b>{email}</b></p>
       <ul className="pay-list">
         <li><Icon name="check" size={16} />Ta première journée est déjà prête.</li>
         <li><Icon name="check" size={16} />Tu changes de formule quand tu veux.</li>
@@ -268,6 +286,19 @@ function Pay({ a, plan, setPlan, email, setEmail, err, setErr, onDone }) {
       </ul>
       <p className="demo-note">Démonstration : aucun paiement n’est demandé et aucune carte n’est enregistrée.</p>
     </form>
+  )
+}
+
+/* Barre « mon programme » sur téléphone : le produit se remplit pendant les questions */
+function LiveChip({ a, cal }) {
+  if (!cal) return null
+  const n = a.exclus.length ? matching(a).all.length : null
+  return (
+    <div className="f-chip glass" aria-live="polite">
+      <Ring value={cal.k} max={cal.k} size={40} stroke={5} caption="" />
+      <span><b className="num"><Num v={cal.k} /></b> kcal par jour</span>
+      <span className="mu">{cal.p} g de protéines{n !== null ? ` · ${n} recettes` : a.repas ? ` · ${a.repas} repas` : ''}</span>
+    </div>
   )
 }
 
@@ -281,9 +312,11 @@ export default function Funnel() {
   const [sound, setSound] = useState(true)
   const [talk, setTalk] = useState(false)
   const [plan, setPlan] = useState('programme')
-  const [email, setEmail] = useState(''), [err, setErr] = useState('')
+  const [email, setEmail] = useState(''), [pwd, setPwd] = useState(''), [err, setErr] = useState('')
   const busy = useRef(false)
   const flow = useMemo(() => flowOf(a), [a.objectif])
+  const hint = emailHint(email), emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) && !/\s/.test(email.trim())
+  const [shown, setShown] = useState(false)
   const step = flow[i]
   const qn = QUESTIONS.filter((s) => flow.includes(s)), qi = qn.indexOf(step)
   const up = (p) => setA((x) => ({ ...x, ...p }))
@@ -314,7 +347,7 @@ export default function Funnel() {
   }
   const toggleSound = () => { const v = !sound; setSound(v); setSfx(v); if (!v) stop(); else { sfx.toggle(); speak(linesFor(step, a)) } }
 
-  const opts = { objectif: OBJECTIFS, sexe: [['F'], ['H']], age: AGES, activite: ACTIVITES, temps: TEMPS, repas: REPAS, essai: ESSAIS }[step]
+  const opts = { objectif: OBJECTIFS, sexe: [['F'], ['H']], age: AGES, temps: TEMPS, essai: ESSAIS }[step]
   useEffect(() => {
     if (!opts) return
     const h = (e) => { if (e.target.tagName === 'INPUT' || e.altKey || e.ctrlKey || e.metaKey) return; const n = +e.key; if (n >= 1 && n <= opts.length) pick(step)(opts[n - 1][0]) }
@@ -322,7 +355,6 @@ export default function Funnel() {
   }, [step])
 
   const finish = () => {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) { sfx.error(); setErr('Vérifie ton adresse e-mail : il manque un élément.'); return }
     const entries = day.map((d) => ({ meal: TO_PROG[d.r.m], food: d.r.n, grams: 100 * d.por, p: d.r.p, c: d.r.c, l: d.r.l, rid: d.r.id, por: d.por }))
     const welcome = plan === 'coaching' ? `Salut ${a.prenom}, c’est Myfit. J’ai reçu ta fiche : ${fmt(cal.k)} kcal par jour, ${a.repas} repas. Ta journée est prête dans Programme. Écris-moi ici si une recette ne te va pas.` : null
     subscribe({ ...profile(a), prenom: a.prenom.trim(), plan, email: email.trim(), cible: a.cible }, entries, welcome)
@@ -354,38 +386,57 @@ export default function Funnel() {
       body = (
         <div className="f-react glass">
           <p className="react-who"><Wave on={talk} /><span>{step === 'r-objectif' ? 'Ton objectif' : step === 'r-essai' ? 'Ton parcours' : 'Ce qui change pour toi'}</span></p>
-          <h1 tabIndex={-1} className={'f-say' + (step === 'r-freins' ? ' sm' : '')}>{step === 'r-objectif' ? R_OBJECTIF[a.objectif] : step === 'r-essai' ? R_ESSAI[a.essai] : R_FREINS.say}</h1>
+          <h1 tabIndex={-1} className={'f-say' + (step === 'r-freins' && a.freins.length ? ' sm' : '')}>{step === 'r-objectif' ? R_OBJECTIF[a.objectif] : step === 'r-essai' ? R_ESSAI[a.essai] : a.freins.length ? R_FREINS.say : R_FREINS.none}</h1>
           {step === 'r-freins' && <ul className="said">{FREINS.filter(([k]) => a.freins.includes(k)).map(([k, t, ans, ic]) => <li key={k}><span className="opt-ic"><QIcon name={ic} size={30} /></span><div><b>« {t} »</b><span>{ans}</span></div></li>)}</ul>}
         </div>
       )
       action = <Btn>Je continue</Btn>
       break
     case 'sexe': body = <>{H(Q.sexe.q(a))}<Sub k="sexe" /><Choice cols options={[['F', 'Une femme', '', 'femme'], ['H', 'Un homme', '', 'homme']]} value={a.sexe} onPick={pick('sexe')} /></>; break
-    case 'age': body = <>{H(Q.age.q(a))}<Sub k="age" /><Choice options={AGES.map(([v, t]) => [v, t])} value={a.age} onPick={pick('age')} /></>; break
+    case 'age': body = <>{H(Q.age.q(a))}<Sub k="age" /><Carousel label="Tranche d’âge" options={AGES.map(([v, t]) => [v, t.replace(' ans', '').replace(' et plus', '+').replace(' à ', '–'), v === '55' ? 'ans et plus' : 'ans'])} value={a.age} onPick={pick('age')} /></>; break
     case 'mesures':
-      body = <>{H(Q.mesures.q(a))}<Sub k="mesures" /><div className="dials"><Dial label="Taille" unit="cm" value={a.taille} min={140} max={210} onChange={(v) => up({ taille: v })} /><Dial label="Poids" unit="kg" value={a.poids} min={40} max={180} step={0.5} onChange={(v) => up({ poids: v })} /></div></>
+      body = <>{H(Q.mesures.q(a))}<Sub k="mesures" /><div className="dials"><Ruler label="Taille" unit="cm" value={a.taille} min={140} max={210} onChange={(v) => up({ taille: v })} /><Ruler label="Poids" unit="kg" value={a.poids} min={40} max={180} step={0.5} onChange={(v) => up({ poids: v })} /></div></>
       action = <Btn onClick={() => { if (a.cible == null || a.objectif === 'maintien') up({ cible: a.objectif === 'masse' ? a.poids + 4 : a.objectif === 'perte' ? Math.round(a.poids * 0.92) : null }); next() }}>Je continue</Btn>
       break
     case 'cible':
       body = (
         <>{H(Q.cible.q(a))}<Sub k="cible" />
-          <div className="dials one"><Dial label="Poids visé" unit="kg" value={a.cible ?? a.poids} min={40} max={180} step={0.5} onChange={(v) => up({ cible: v })} /></div>
+          <div className="dials one"><Ruler label="Poids visé" unit="kg" value={a.cible ?? a.poids} min={40} max={180} step={0.5} onChange={(v) => up({ cible: v })} /></div>
           <p className={'f-delta' + (cibleOk ? '' : ' err')} aria-live="polite">{cibleOk ? <>Soit <b className="num">{kg(Math.abs(delta))}</b> à {a.objectif === 'masse' ? 'prendre' : 'perdre'}.</> : a.objectif === 'masse' ? 'Pour une prise de muscle, vise un poids au-dessus de ton poids actuel.' : 'Pour perdre du gras, vise un poids en dessous de ton poids actuel.'}</p>
         </>
       )
       action = <Btn ok={cibleOk}>Je continue</Btn>
       break
-    case 'activite': body = <>{H(Q.activite.q(a))}<Sub k="activite" /><Choice options={ACTIVITES} value={a.activite} onPick={pick('activite')} /></>; break
+    case 'activite':
+      body = <>{H(Q.activite.q(a))}<Sub k="activite" /><StopSlider label="Séances par semaine" stops={ACTIVITES.map((x, k) => [...x, ['0', '1–2', '3–4', '5+'][k]])} value={a.activite || '1.375'} onChange={(v) => up({ activite: v })} /></>
+      action = <Btn onClick={() => { if (!a.activite) up({ activite: '1.375' }); next() }}>Je continue</Btn>
+      break
+    case 'login':
+      body = (
+        <form id="f-login" onSubmit={(e) => { e.preventDefault(); const typo = hint.startsWith('Tu voulais'); if (emailOk && pwd && (!typo || shown)) { sfx.success(); next() } setShown(true) }} noValidate>
+          {H(Q.login.q(a))}<Sub k="login" />
+          <div className="login glass">
+            <label className="lg-f"><span>Adresse e-mail</span><input type="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => email && setShown(true)} placeholder="prenom@exemple.fr" aria-describedby="lg-hint" /></label>
+            <label className="lg-f"><span>Mot de passe</span><input type="password" autoComplete="new-password" value={pwd} onChange={(e) => setPwd(e.target.value)} placeholder="Ton mot de passe" aria-describedby="lg-hint" /></label>
+          </div>
+          <p id="lg-hint" className="lg-hint" aria-live="polite">{shown && (hint || !pwd) ? <>{hint.startsWith('Tu voulais') ? <button type="button" className="lg-fix" onClick={() => { sfx.toggle(); setEmail(hint.replace(/^Tu voulais peut-être dire | \?$/g, '')) }}>{hint}</button> : <><Icon name="arrow" size={16} />{hint || 'Choisis un mot de passe pour protéger ton compte.'}</>}</> : ''}</p>
+          <p className="demo-note l">Démonstration : rien n’est envoyé ni enregistré.</p>
+        </form>
+      )
+      action = <Btn type="submit" form="f-login">Je crée mon compte</Btn>
+      break
     case 'freins':
-      body = <>{H(Q.freins.q(a))}<Sub k="freins" /><Multi options={FREINS} value={a.freins} onChange={(v) => up({ freins: v })} /></>
-      action = <Btn ok={a.freins.length > 0}>{a.freins.length ? `Je continue avec ${a.freins.length} choix` : 'Choisis au moins une réponse'}</Btn>
+      body = <>{H(Q.freins.q(a))}<Sub k="freins" /><SwipeDeck items={FREINS} onDone={(v) => { up({ freins: v }); setTimeout(next, 200) }} /></>
       break
     case 'temps': body = <>{H(Q.temps.q(a))}<Sub k="temps" /><Choice options={TEMPS} value={a.temps} onPick={pick('temps')} /></>; break
-    case 'repas': body = <>{H(Q.repas.q(a))}<Sub k="repas" /><Choice cols options={REPAS.map(([v, t, s]) => [v, t, s, null, +v])} value={a.repas} onPick={pick('repas')} /></>; break
+    case 'repas':
+      body = <>{H(Q.repas.q(a))}<Sub k="repas" /><DayBuilder n={+(a.repas || 4)} onChange={(v) => up({ repas: String(v) })} /></>
+      action = <Btn onClick={() => { if (!a.repas) up({ repas: '4' }); next() }}>Je garde {a.repas || 4} repas</Btn>
+      break
     case 'exclus':
       body = (
         <>{H(Q.exclus.q(a))}<Sub k="exclus" />
-          <Multi options={EXCLUS.map(([v, t, ic]) => [v, t, '', ic])} value={a.exclus} none="rien" onChange={(v) => up({ exclus: v })} onNone={() => { if (!busy.current) { busy.current = true; setTimeout(next, reduced() ? 150 : PICK_DELAY) } }} />
+          <PhotoToggles options={EXCLUS} value={a.exclus} none="rien" onChange={(v) => up({ exclus: v })} onNone={() => { if (!busy.current) { busy.current = true; setTimeout(next, reduced() ? 150 : PICK_DELAY) } }} />
           <p className="f-delta" aria-live="polite">{nMatch !== null ? <><b className="num">{nMatch}</b> recettes te correspondent.</> : ' '}</p>
         </>
       )
@@ -394,9 +445,9 @@ export default function Funnel() {
     case 'essai': body = <>{H(Q.essai.q(a))}<Sub k="essai" /><Choice options={ESSAIS} value={a.essai} onPick={pick('essai')} /></>; break
     case 'load': body = <Loading a={a} onDone={next} />; break
     case 'result': body = <Result a={a} cal={cal} day={day} />; action = <Btn>Je débloque mon programme</Btn>; break
-    case 'proof': body = <Proof a={a} />; action = <Btn>Je choisis ma formule</Btn>; break
+    case 'proof': body = <Proof a={a} />; action = <Btn>On construit mon programme</Btn>; break
     case 'pricing': body = <Pricing a={a} onPick={(p) => { sfx.select(); setPlan(p); next() }} />; break
-    case 'pay': body = <Pay a={a} plan={plan} setPlan={setPlan} email={email} setEmail={setEmail} err={err} setErr={setErr} onDone={finish} />; action = <Btn type="submit" form="f-pay" icon="check">Je démarre ma formule {planById(plan).n}</Btn>; break
+    case 'pay': body = <Pay a={a} plan={plan} setPlan={setPlan} email={email} onDone={finish} />; action = <Btn type="submit" form="f-pay" icon="check">Je démarre ma formule {planById(plan).n}</Btn>; break
     case 'done':
       body = (
         <div className="f-done">
@@ -409,7 +460,7 @@ export default function Funnel() {
       break
   }
 
-  const wide = ['load', 'result', 'proof', 'pricing', 'pay', 'done'].includes(step)
+  const wide = ['load', 'result', 'pricing', 'pay', 'done'].includes(step)
   const pct = qi >= 0 ? (qi + 1) / qn.length : 1
   return (
     <div className={'funnel' + (wide ? ' wide' : '') + ' st-' + step}>
@@ -427,6 +478,7 @@ export default function Funnel() {
       <main id="main" className="f-main">
         <div className={'f-body' + (wide ? '' : ' split')}>
           <div className="f-col">
+            {!wide && <LiveChip a={a} cal={cal} />}
             <div className={'f-step ' + (dir > 0 ? 'fwd' : 'bwd') + (leave ? (leave > 0 ? ' out-l' : ' out-r') : '')} key={step}>{body}</div>
             {action && <div className="f-actions"><div className="f-actions-in">{action}</div></div>}
           </div>
