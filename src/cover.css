@@ -23,10 +23,20 @@
 
 .c-stage { position: relative; z-index: 1; display: flex; justify-content: center; margin-top: 56px; perspective: 1600px; height: 560px; }
 .hp { --rx: 0deg; --ry: 0deg; position: relative; width: 304px; transform-style: preserve-3d; transform: rotateX(calc(10deg + var(--rx))) rotateY(var(--ry)); transition: transform .4s var(--ease); will-change: transform; }
-.hp-body { position: relative; height: 620px; border-radius: 50px; padding: 11px; background: linear-gradient(145deg, #2a2627, #0f0d0e 60%); box-shadow: 0 0 0 1.5px #3a3536, inset 0 0 0 1px rgba(255, 255, 255, .06), 0 60px 90px -40px rgba(20, 18, 19, .55), 0 30px 40px -30px rgba(217, 58, 11, .25); }
-.hp-notch { position: absolute; z-index: 3; top: 22px; left: 50%; width: 96px; height: 28px; margin-left: -48px; border-radius: 99px; background: #0b0a0a; }
-.hp-screen { position: relative; height: 100%; border-radius: 40px; overflow: hidden; background: var(--bg); padding: 58px 14px 0; text-align: left; display: flex; flex-direction: column; gap: 10px; }
-.hp-top { position: absolute; top: 20px; left: 20px; right: 16px; display: flex; justify-content: space-between; align-items: center; }
+/* iPhone : cadre titane, bordure noire fine, Dynamic Island, boutons latéraux */
+.hp-body { position: relative; height: 624px; border-radius: 56px; padding: 3px; background: linear-gradient(90deg, #a9aaad 0%, #f2f2f3 6%, #c9cacd 14%, #e7e7e9 50%, #c4c5c8 86%, #f4f4f5 94%, #9fa0a3 100%); box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .25), 0 60px 90px -40px rgba(20, 18, 19, .5), 0 30px 40px -30px rgba(217, 58, 11, .22); }
+.hp-bezel { position: relative; height: 100%; border-radius: 53px; padding: 9px; background: #050505; box-shadow: inset 0 0 0 1px #1c1c1c; }
+.hp-btn { position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, #8d8e91, #e4e4e6 50%, #a3a4a7); }
+.hp-btn.act { left: -3px; top: 112px; height: 28px; } .hp-btn.vup { left: -3px; top: 164px; height: 52px; } .hp-btn.vdn { left: -3px; top: 228px; height: 52px; }
+.hp-btn.pwr { right: -3px; top: 186px; height: 84px; }
+.hp-notch { position: absolute; z-index: 4; top: 20px; left: 50%; width: 86px; height: 26px; margin-left: -43px; border-radius: 99px; background: #000; box-shadow: inset 6px 0 6px -4px #1a1a1a; }
+.hp-notch::after { content: ""; position: absolute; right: 18px; top: 9px; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #2c3550, #0b0d14 60%); }
+.hp-screen { position: relative; height: 100%; border-radius: 44px; overflow: hidden; background: var(--bg); padding: 98px 14px 0; text-align: left; display: flex; flex-direction: column; gap: 10px; }
+.hp-status { position: absolute; top: 14px; left: 26px; right: 16px; height: 26px; display: flex; justify-content: space-between; align-items: center; color: var(--ink); }
+.hp-status b { font: 600 14.5px/1 -apple-system, "SF Pro Text", Inter, sans-serif; letter-spacing: -.01em; }
+.hp-status span { display: flex; align-items: center; gap: 4px; transform: scale(.9); transform-origin: 100% 50%; } .hp-status svg { fill: currentColor; }
+.hp-home { position: absolute; z-index: 3; bottom: 7px; left: 50%; width: 112px; height: 4.5px; margin-left: -56px; border-radius: 99px; background: #111; }
+.hp-top { position: absolute; top: 54px; left: 20px; right: 16px; display: flex; justify-content: space-between; align-items: center; }
 .hp-top .logo { font-size: 16px; } .hp-top .av { width: 30px; height: 30px; font-size: 12px; }
 .hp-date { font-size: 11.5px; color: var(--mu); margin-top: 4px; }
 .hp-hello { font: 700 30px/1 var(--fd); text-transform: uppercase; margin-top: -6px; }
@@ -41,7 +51,7 @@
 .hp-item > span:not(.stack-ph) { display: grid; } .hp-item b { font-weight: 600; } .hp-item small { color: var(--mu); font-size: 11px; }
 .hp-add { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border-radius: 10px; border: 1px dashed var(--line2); font-size: 12px; font-weight: 600; color: var(--ink2); }
 .hp-add.pulse { border-color: var(--red); color: var(--red-ink); background: var(--red-soft); }
-.hp-tabs { margin: auto -14px 0; display: grid; grid-template-columns: repeat(6, 1fr); padding: 10px 6px 26px; background: #fff; border-top: 1px solid var(--line); color: var(--mu); }
+.hp-tabs { margin: auto -14px 0; display: grid; grid-template-columns: repeat(6, 1fr); padding: 10px 6px 24px; background: #fff; border-top: 1px solid var(--line); color: var(--mu); }
 .hp-tabs span { display: grid; place-items: center; } .hp-tabs .on { color: var(--red-ink); }
 .notif { position: absolute; display: flex; gap: 10px; align-items: center; text-align: left; padding: 11px 16px 11px 11px; border-radius: 16px; background: #fff; border: 1px solid var(--line); box-shadow: 0 24px 40px -22px rgba(20, 18, 19, .4); white-space: nowrap; animation: notif .7s var(--ease) both, bob 6s ease-in-out infinite; }
 .notif div { display: grid; } .notif b { font-size: 13.5px; font-weight: 600; } .notif small { font-size: 12px; color: var(--mu); }
