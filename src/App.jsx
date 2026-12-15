@@ -29,9 +29,9 @@ export default function App() {
       {r === 'coach' && <CoachDash />}
       {r === 'credits' && <Credits />}
       {r === 'funnel' && <Funnel />}
-      <nav className="demo-bar" aria-label="Parties de la démo">
+      {r !== 'funnel' && <nav className="demo-bar" aria-label="Parties de la démo">
         {LINKS.map(([k, h, n]) => <a key={k} href={h} aria-current={r === k ? 'page' : undefined}>{n}</a>)}
-      </nav>
+      </nav>}
     </StoreProvider>
   )
 }

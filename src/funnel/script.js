@@ -1,9 +1,6 @@
 // Texte du parcours d'inscription. Fichier sans JSX : scripts/voice.mjs le lit aussi pour générer les voix.
 // `say` = ce que la voix lit (jamais le prénom : les fichiers audio sont générés à l'avance).
 
-export const INTRO = {
-  say: 'Salut. Je vais te poser quelques questions pour construire ton programme. Ça prend deux minutes, et à la fin, tu sais exactement quoi manger pour ton objectif.',
-}
 
 export const OBJECTIFS = [
   ['perte', 'Perdre du gras', 'Affiner ma silhouette sans perdre de muscle', 'belt'],
@@ -72,12 +69,18 @@ export const Q = {
 
 export const LOAD = { say: 'Merci. Je prépare ton programme.' }
 export const RESULT = { say: 'Ton programme est prêt. Voici tes chiffres, et ta première journée de repas.' }
+// Page preuve. MEMBRES : chiffre de démonstration, à remplacer par le vrai chiffre de Myfit.
+export const PROOF = {
+  membres: '10 000',
+  say: 'Tu ne te lances pas seul. Plus de dix mille personnes ont déjà rejoint le programme de Myfit. Il a un mot pour toi.',
+  quote: 'Quand j’ai commencé la musculation, je ne savais pas quoi manger. Je mangeais trop peu les jours d’entraînement, et toujours les mêmes plats. J’ai créé Nutri-Sport pour que tu n’aies plus à deviner. Suis ton programme deux semaines, pèse-toi, et regarde ta courbe : c’est là que tout commence.',
+}
 export const PRICING = { say: 'Dernière étape : choisis ta formule. Tu peux arrêter quand tu veux.' }
 export const DONE = { say: 'Bienvenue dans Nutri-Sport. Ton programme t’attend dans l’app.' }
 
 // Toutes les phrases lues, avec un identifiant stable (= nom du fichier audio)
 export function voiceLines() {
-  const L = { intro: INTRO.say, load: LOAD.say, result: RESULT.say, pricing: PRICING.say, done: DONE.say, 'r-freins': R_FREINS.say }
+  const L = { proof: PROOF.say, load: LOAD.say, result: RESULT.say, pricing: PRICING.say, done: DONE.say, 'r-freins': R_FREINS.say }
   for (const [k, v] of Object.entries(Q)) L['q-' + k] = v.say
   for (const [k, v] of Object.entries(R_OBJECTIF)) L['r-objectif-' + k] = v
   for (const [k, v] of Object.entries(R_ESSAI)) L['r-essai-' + k] = v
