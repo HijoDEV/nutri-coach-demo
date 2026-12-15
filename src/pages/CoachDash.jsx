@@ -131,7 +131,7 @@ export default function CoachDash() {
   return (
     <div className="coach">
       <aside className="side">
-        <div className="side-top"><a href="#/" aria-label="Accueil"><Logo small /></a><span className="pill sm">Coach</span></div>
+        <div className="side-top"><a href="#/" aria-label="Accueil"><Logo small /></a><span className="pill sm">Myfit</span></div>
         <button type="button" className="btn block" onClick={() => setAdd(true)}><Icon name="userPlus" size={18} />J’ajoute un client</button>
         <div className="side-h"><span>Mes clients</span><small className="mu">{active} actifs · {clients.length - active} invité{clients.length - active > 1 ? 's' : ''}</small></div>
         <label className="field search sm"><span className="sr">Rechercher un client</span><Icon name="search" size={16} /><input placeholder="Je cherche un client" value={q} onChange={(e) => setQ(e.target.value)} /></label>
@@ -141,7 +141,7 @@ export default function CoachDash() {
           {!boot && list.length === 0 && <li className="mu small pad">Aucun client trouvé.</li>}
         </ul>
         <div className="side-foot">
-          <a href="#/client" className="side-link"><Icon name="phone" size={18} />L’app de mes clients</a>
+          <a href="#/client" className="side-link"><Icon name="phone" size={18} />L’app abonné</a>
           <a href="#/" className="side-link"><Icon name="grid" size={18} />Accueil</a>
         </div>
       </aside>

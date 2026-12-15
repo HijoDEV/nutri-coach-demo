@@ -3,9 +3,11 @@ import { Icon } from '../icons'
 import { calc, DAYS, MEALS, ACT, OBJ, nz } from '../lib/nutrition'
 import { FOODS } from '../lib/foods'
 import { useStore, ME, TODAY, iso } from '../store'
-import { Quota, Chart, Chat, Photos, FoodPick, Segmented, Logo, Num, Ring, MacroBars, tot, kcal, fmt, fdate, mealName, Skel, useBoot, initials, FoodImg } from '../ui'
+import Recettes, { Stack } from './Recipes'
+import { RECIPES, ingredient, ingPhoto } from '../lib/recipes'
+import { Quota, Chart, Chat, Photos, FoodPick, Segmented, Logo, Num, Ring, MacroBars, tot, kcal, fmt, fdate, mealName, Skel, useBoot, initials, FoodImg, photoOf } from '../ui'
 
-const TABS = [['menu', 'flame', 'Menu'], ['prog', 'calendar', 'Programme'], ['suivi', 'scale', 'Suivi'], ['cour', 'basket', 'Courses'], ['msg', 'voice', 'Messages'], ['scan', 'barcode', 'Scan']]
+const TABS = [['menu', 'flame', 'Accueil'], ['prog', 'calendar', 'Programme'], ['rec', 'plate', 'Recettes'], ['suivi', 'scale', 'Suivi'], ['cour', 'basket', 'Courses'], ['msg', 'voice', 'Myfit']]
 
 function Field({ label, children }) { return <label className="fld"><span>{label}</span>{children}</label> }
 
@@ -20,7 +22,7 @@ function Menu({ c, cal, last, entries, go }) {
         <h1>Salut {c.prenom}</h1>
       </div>
       <Quota cal={cal} e={today} title="Quota du jour" size={140} />
-      <button type="button" className="btn ghost block" onClick={() => go('prog')}><Icon name="calendar" size={18} />Voir mon programme du jour</button>
+      <div className="row-btns"><button type="button" className="btn ghost grow" onClick={() => go('prog')}><Icon name="calendar" size={18} />Mon programme</button><button type="button" className="btn ghost grow" onClick={() => go('rec')}><Icon name="plate" size={18} />Les recettes</button></div>
       <section className="card">
         <div className="card-h"><h3>Ton objectif</h3><span className="pill">{OBJ.find((o) => o[0] === c.objectif)[1]}</span></div>
         <div className="obj-k"><b className="num"><Num v={cal.k} /></b><span>kcal / jour</span></div>
@@ -48,7 +50,7 @@ function Menu({ c, cal, last, entries, go }) {
   )
 }
 
-function Programme({ c, cal, entries }) {
+function Programme({ c, cal, entries, go }) {
   const { addEntry, delEntry } = useStore()
   const [day, setDay] = useState(TODAY), [open, setOpen] = useState(null)
   const de = entries.filter((x) => x.weekday === day)
@@ -57,6 +59,7 @@ function Programme({ c, cal, entries }) {
   return (
     <>
       <h1 className="pg-t">Mon programme</h1>
+      <div className="row-btns"><button type="button" className="btn ghost sm" onClick={() => go('rec')}><Icon name="plate" size={16} />Je pioche une recette</button><button type="button" className="btn ghost sm" onClick={() => go('scan')}><Icon name="barcode" size={16} />Je scanne un produit</button></div>
       <div className="days" role="tablist" aria-label="Jour">
         {DAYS.map((d, i) => { const dt = new Date(monday); dt.setDate(monday.getDate() + i); return <button key={d} role="tab" aria-selected={i === day} aria-label={d} className={(i === day ? 'on' : '') + (i === TODAY ? ' today' : '')} onClick={() => { setDay(i); setOpen(null) }}><small>{d.slice(0, 3)}</small><b className="num">{dt.getDate()}</b></button> })}
       </div>
@@ -69,7 +72,7 @@ function Programme({ c, cal, entries }) {
         return (
           <section className="card meal" key={k}>
             <div className="card-h"><h3>{n}</h3><span className="mu small">{mk ? fmt(mk) + ' kcal' : 'Vide'}</span></div>
-            {items.length > 0 && <ul className="items">{items.map((x) => <li key={x.id}><FoodImg n={x.food} size={40} /><div><b>{x.food}</b><small>{x.grams} g · {Math.round((x.p * 4 + x.c * 4 + x.l * 9) * x.grams / 100)} kcal</small></div><button type="button" className="icon-btn sm" aria-label={'Retirer ' + x.food} onClick={() => delEntry(c.id, x.id)}><Icon name="x" size={16} /></button></li>)}</ul>}
+            {items.length > 0 && <ul className="items">{items.map((x) => <li key={x.id}>{x.rid ? <Stack r={RECIPES.find((r) => r.id === x.rid)} size={40} /> : <FoodImg n={x.food} size={40} />}<div><b>{x.food}</b><small>{x.rid ? `${x.por} portion${x.por > 1 ? 's' : ''}` : `${x.grams} g`} · {Math.round((x.p * 4 + x.c * 4 + x.l * 9) * x.grams / 100)} kcal</small></div><button type="button" className="icon-btn sm" aria-label={'Retirer ' + x.food} onClick={() => delEntry(c.id, x.id)}><Icon name="x" size={16} /></button></li>)}</ul>}
             {open === k ? <FoodPick onCancel={() => setOpen(null)} onAdd={(f, g) => { addEntry(c.id, { weekday: day, meal: k, food: f.n, grams: g, p: f.p, c: f.c, l: f.l }); setOpen(null) }} />
               : <button type="button" className="add-line" onClick={() => setOpen(k)}><Icon name="plus" size={16} />J’ajoute un aliment</button>}
           </section>
@@ -111,9 +114,12 @@ function Suivi({ c, w, cal }) {
   )
 }
 
+// Même ingrédient écrit de deux façons (apostrophe droite ou typographique) : une seule ligne
+const key = (l) => { const t = l.replace(/'/g, '’'); return t[0].toUpperCase() + t.slice(1) }
+
 function Courses({ entries }) {
   const [q, setQ] = useState(''), [done, setDone] = useState({})
-  const list = useMemo(() => { const m = {}; entries.forEach((x) => { m[x.food] = (m[x.food] || 0) + x.grams }); return Object.entries(m).sort((a, b) => a[0].localeCompare(b[0], 'fr')) }, [entries])
+  const list = useMemo(() => { const m = {}; entries.forEach((x) => { if (x.rid) { RECIPES.find((r) => r.id === x.rid)?.i.forEach((t) => { if (t.startsWith('- ')) return; const g = ingredient(t, x.por), mm = g.q.match(/^([\d,]+)\s*(g|ml)$/), k = key(g.label); if (mm) m[k] = (m[k] || 0) + parseFloat(mm[1].replace(',', '.')); else m[k] = m[k] || 0 }) } else m[key(x.food)] = (m[key(x.food)] || 0) + x.grams }); return Object.entries(m).sort((a, b) => a[0].localeCompare(b[0], 'fr')) }, [entries])
   const n = list.filter(([f]) => done[f]).length
   return (
     <>
@@ -122,7 +128,7 @@ function Courses({ entries }) {
         <div className="card-h"><h3>Liste de la semaine</h3><span className="pill">{n} / {list.length}</span></div>
         <p className="mu small">Générée depuis ton programme des 7 jours.</p>
         {list.length === 0 ? <div className="empty"><Icon name="basket" size={22} /><p>Ton programme est vide.</p></div> :
-          <ul className="shop">{list.map(([f, g]) => <li key={f}><label className={done[f] ? 'done' : ''}><input type="checkbox" checked={!!done[f]} onChange={() => setDone({ ...done, [f]: !done[f] })} /><span className="box"><Icon name="check" size={14} /></span><FoodImg n={f} size={36} /><span className="grow">{f}</span><b>{g >= 1000 ? fmt(g / 1000, 1) + ' kg' : g + ' g'}</b></label></li>)}</ul>}
+          <ul className="shop">{list.map(([f, g]) => <li key={f}><label className={done[f] ? 'done' : ''}><input type="checkbox" checked={!!done[f]} onChange={() => setDone({ ...done, [f]: !done[f] })} /><span className="box"><Icon name="check" size={14} /></span><FoodImg n={photoOf(f) ? f : ingPhoto(f)} size={36} /><span className="grow">{f}</span><b>{g === 0 ? '' : g >= 1000 ? fmt(g / 1000, 1) + ' kg' : Math.round(g) + ' g'}</b></label></li>)}</ul>}
       </section>
       <section className="card">
         <div className="card-h"><h3>Valeurs nutritionnelles</h3><span className="mu small">pour 100 g</span></div>
@@ -194,7 +200,7 @@ function Loading() {
 
 export default function ClientApp() {
   const { clients, weights, entries } = useStore()
-  const [tab, setTab] = useState('menu')
+  const [tab, setTab] = useState(() => (location.hash.includes('recettes') ? 'rec' : 'menu'))
   const boot = useBoot(550)
   const c = clients.find((x) => x.id === ME)
   if (!c) return <div className="phone-page"><div className="phone"><div className="app"><div className="app-main"><div className="empty"><p>Ce compte client a été supprimé dans l’espace coach. Recharge la page pour réinitialiser la démo.</p></div></div></div></div></div>
@@ -205,9 +211,9 @@ export default function ClientApp() {
     <div className="phone-page">
       <aside className="phone-side">
         <a href="#/" className="link">Je reviens à l’accueil</a>
-        <h2>L’app de ton client</h2>
-        <p className="mu">Connecté en tant que {c.prenom}. Tout est interactif : ajoute un aliment, une pesée, un message. Les changements apparaissent aussi dans l’espace coach.</p>
-        <a className="btn ghost sm" href="#/coach"><Icon name="users" size={16} />Voir côté coach</a>
+        <h2>L’app Nutri-Sport</h2>
+        <p className="mu">Tu es connecté comme {c.prenom}, abonnée à la formule Coaching. Tout fonctionne : ouvre une recette, ajoute-la à ta semaine, note ta pesée, écris à Myfit. Myfit voit tout depuis son espace.</p>
+        <a className="btn ghost sm" href="#/coach"><Icon name="users" size={16} />Je vois l’espace de Myfit</a>
       </aside>
       <div className="phone">
         <div className="app">
@@ -218,10 +224,11 @@ export default function ClientApp() {
           <main className="app-main" id="main">
             {boot ? <Loading /> : <div className="fade" key={tab}>
               {tab === 'menu' && <Menu c={c} cal={cal} last={last} entries={e} go={go} />}
-              {tab === 'prog' && <Programme c={c} cal={cal} entries={e} />}
+              {tab === 'prog' && <Programme c={c} cal={cal} entries={e} go={go} />}
+              {tab === 'rec' && <Recettes c={c} />}
               {tab === 'suivi' && <Suivi c={c} w={w} cal={cal} />}
               {tab === 'cour' && <Courses entries={e} />}
-              {tab === 'msg' && <><h1 className="pg-t">Messages</h1><div className="card chat-card"><div className="coach-head"><span className="av dark">MC</span><div><b>Ton coach</b><small className="mu">Conversation privée</small></div></div><Chat cid={c.id} me="client" other="Coach" /></div></>}
+              {tab === 'msg' && <><h1 className="pg-t">Mon coach</h1><div className="card chat-card"><div className="coach-head"><img className="av-ph" src="/myfit.jpg" alt="" width="40" height="40" /><div><b>Myfit</b><small className="mu">Ton coach · formule Coaching</small></div></div><Chat cid={c.id} me="client" other="Coach" /></div></>}
               {tab === 'scan' && <Scan c={c} />}
             </div>}
           </main>

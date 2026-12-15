@@ -7,7 +7,7 @@ import Credits from './pages/Credits'
 
 // Seules les URL en « #/… » changent de vue ; les ancres internes (#tarifs…) gardent la vue courante.
 const route = (prev = 'landing') => { const h = location.hash; if (h && !h.startsWith('#/')) return prev; return h.startsWith('#/client') ? 'client' : h.startsWith('#/coach') ? 'coach' : h.startsWith('#/credits') ? 'credits' : 'landing' }
-const LINKS = [['landing', '#/', 'Accueil'], ['client', '#/client', 'App de mes clients'], ['coach', '#/coach', 'Mon espace coach']]
+const LINKS = [['landing', '#/', 'Accueil'], ['client', '#/client', 'App abonné'], ['coach', '#/coach', 'Espace de Myfit']]
 
 export default function App() {
   const [r, setR] = useState(() => route())
@@ -19,7 +19,7 @@ export default function App() {
     }
     addEventListener('hashchange', h); return () => removeEventListener('hashchange', h)
   }, [])
-  useEffect(() => { document.title = { landing: 'Nutri Coach · Le suivi nutrition pour coachs', client: 'Nutri Coach · App client', coach: 'Nutri Coach · Espace coach', credits: 'Nutri Coach · Crédits photos' }[r] }, [r])
+  useEffect(() => { document.title = { landing: 'Nutri-Sport · Tes calories, tes recettes, ton programme', client: 'Nutri-Sport · Mon app', coach: 'Nutri-Sport · Espace de Myfit', credits: 'Nutri-Sport · Crédits photos' }[r] }, [r])
   return (
     <StoreProvider>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); const m = document.getElementById('main'); m?.setAttribute('tabindex', '-1'); m?.focus() }}>Aller au contenu</a>

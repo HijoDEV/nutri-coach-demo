@@ -244,7 +244,7 @@ export function Photos({ cid, edit }) {
   )
 }
 
-export function Logo({ small }) { return <span className={'logo' + (small ? ' sm' : '')}>NUTRI<b>COACH</b></span> }
+export function Logo({ small }) { return <span className={'logo' + (small ? ' sm' : '')}>NUTRI<b>SPORT</b></span> }
 
 export function Skel({ h = 16, w = '100%', r = 10, style }) { return <span className="skel" style={{ height: h, width: w, borderRadius: r, ...style }} /> }
 
