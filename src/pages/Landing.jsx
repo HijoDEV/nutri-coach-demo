@@ -81,14 +81,14 @@ function HeroPhone() {
       <StatusBar />
       <div className="hp-top"><Logo small /><span className="av">CD</span></div>
       <p className="hp-date">Aujourd’hui</p>
-      <p className="hp-hello">Salut Camille</p>
+      <p className="hp-hello">Bonjour Camille</p>
       <div className="hp-card">
         <div className="hp-row"><Ring value={K} max={cal.k} size={118} stroke={11} /><MacroBars t={t} cal={cal} compact /></div>
       </div>
       <div className="hp-card hp-meal">
         <div className="hp-meal-h"><b>Déjeuner</b><small>{added ? POKE.k + ' kcal' : 'Vide'}</small></div>
         <div className={'hp-item' + (added ? ' on' : '')}><Stack r={POKE} size={30} /><span><b>{POKE.n}</b><small>1 portion · {POKE.t} min</small></span></div>
-        <div className={'hp-add' + (added ? '' : ' pulse')}><Icon name="plate" size={14} />Je pioche une recette</div>
+        <div className={'hp-add' + (added ? '' : ' pulse')}><Icon name="plate" size={14} />Je choisis une recette</div>
       </div>
       <div className="hp-tabs">{['flame', 'calendar', 'plate', 'scale', 'basket', 'voice'].map((i, k) => <span key={i} className={k === 2 ? 'on' : ''}><Icon name={i} size={18} /></span>)}</div>
       <i className="hp-home" aria-hidden="true" />
@@ -286,7 +286,7 @@ export default function Landing() {
           <div className="wrap myfit">
             <img className="myfit-ph" src="/myfit-full.webp" alt="Myfit, coach nutrition et sport, sur un ponton au coucher du soleil" width="800" height="1200" loading="lazy" />
             <div className="myfit-t">
-              <h2 className="c-title light">Salut, moi c’est Myfit.</h2>
+              <h2 className="c-title light">Bonjour, je suis Myfit.</h2>
               <p>Je m’entraîne en musculation depuis trois ans, cinq fois par semaine, et je suis en prise de masse avec six repas par jour. Je sais à quel point bien manger peut sembler compliqué au début.</p>
               <p>J’ai d’abord créé Nutri-Sport pour mes élèves, ceux qui suivent mon accompagnement. Aujourd’hui, je l’ouvre à tous ceux qui veulent savoir quoi manger pour leur objectif.</p>
               <p>Avec la formule Coaching, je vois ta fiche : ta courbe de poids, ton quota du jour, tes messages. Je te réponds et on ajuste ton programme ensemble.</p>

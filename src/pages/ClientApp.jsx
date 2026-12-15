@@ -20,7 +20,7 @@ function Menu({ c, cal, last, entries, go }) {
     <>
       <div className="hello">
         <p className="mu small">{new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-        <h1>Salut <span className="fn">{c.prenom}</span></h1>
+        <h1>Bonjour <span className="fn">{c.prenom}</span></h1>
       </div>
       <Quota cal={cal} e={today} title="Quota du jour" size={140} />
       <div className="row-btns"><button type="button" className="btn ghost grow" onClick={() => go('prog')}><Icon name="calendar" size={18} />Mon programme</button><button type="button" className="btn ghost grow" onClick={() => go('rec')}><Icon name="plate" size={18} />Les recettes</button></div>
@@ -60,7 +60,7 @@ function Programme({ c, cal, entries, go }) {
   return (
     <>
       <h1 className="pg-t">Mon programme</h1>
-      <div className="row-btns"><button type="button" className="btn ghost sm" onClick={() => go('rec')}><Icon name="plate" size={16} />Je pioche une recette</button><button type="button" className="btn ghost sm" onClick={() => go('scan')}><Icon name="barcode" size={16} />Je scanne un produit</button></div>
+      <div className="row-btns"><button type="button" className="btn ghost sm" onClick={() => go('rec')}><Icon name="plate" size={16} />Je choisis une recette</button><button type="button" className="btn ghost sm" onClick={() => go('scan')}><Icon name="barcode" size={16} />Je scanne un produit</button></div>
       <div className="days" role="tablist" aria-label="Jour">
         {DAYS.map((d, i) => { const dt = new Date(monday); dt.setDate(monday.getDate() + i); return <button key={d} role="tab" aria-selected={i === day} aria-label={d} className={(i === day ? 'on' : '') + (i === TODAY ? ' today' : '')} onClick={() => { setDay(i); setOpen(null) }}><small>{d.slice(0, 3)}</small><b className="num">{dt.getDate()}</b></button> })}
       </div>

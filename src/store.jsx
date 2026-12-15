@@ -58,9 +58,9 @@ function seed() {
   const M = (sender, body, ago) => ({ id: nextId(), sender, body, ts: minsAgo(ago) })
   const messages = {
     c1: [
-      M('coach', 'Salut Camille ! J’ai ajusté ton programme : un peu plus de protéines au petit-déjeuner pour tenir jusqu’à midi.', 60 * 26),
+      M('coach', 'Bonjour Camille, j’ai ajusté ton programme : un peu plus de protéines au petit-déjeuner pour tenir jusqu’à midi.', 60 * 26),
       M('client', 'Top, merci. Le skyr + avoine ça passe très bien, je n’ai plus faim à 10 h.', 60 * 25),
-      M('coach', 'Parfait. Pense à ta pesée vendredi matin, à jeun, même balance.', 60 * 3),
+      M('coach', 'Très bien. Pense à ta pesée vendredi matin, à jeun, même balance.', 60 * 3),
       M('client', 'C’est noté ! Je peux remplacer le saumon par du cabillaud ce soir ?', 42),
     ],
     c2: [M('coach', 'Bravo Julien, -3,5 kg en 4 semaines, c’est le bon rythme.', 60 * 30), M('client', 'Merci coach, je garde le cap.', 60 * 29)],

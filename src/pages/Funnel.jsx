@@ -162,7 +162,7 @@ function Live({ a }) {
         <IPhone screenClass="live">
           <div className="hp-top"><Logo small /><span className="av">{(a.prenom || '?')[0].toUpperCase()}</span></div>
           <p className="hp-date">Ton programme</p>
-          <p className="hp-hello">Salut{a.prenom && <> <N n={a.prenom} /></>}</p>
+          <p className="hp-hello">Bonjour{a.prenom && <> <N n={a.prenom} /></>}</p>
           {obj && <span className="pill red lv-pill">{obj[1]}</span>}
           <div className="hp-card">
             {cal ? <div className="hp-row"><Ring value={cal.k} max={cal.k} size={112} stroke={10} caption="kcal par jour" /><MacroBars t={{ p: cal.p, c: cal.c, l: cal.l }} cal={cal} compact /></div>
@@ -402,7 +402,7 @@ export default function Funnel() {
 
   const finish = () => {
     const entries = day.map((d) => ({ meal: TO_PROG[d.r.m], food: d.r.n, grams: 100 * d.por, p: d.r.p, c: d.r.c, l: d.r.l, rid: d.r.id, por: d.por }))
-    const welcome = plan === 'coaching' ? `Salut ${a.prenom}, c’est Myfit. J’ai reçu ta fiche : ${fmt(cal.k)} kcal par jour, ${a.repas} repas. Ta journée est prête dans Programme. Écris-moi ici si une recette ne te va pas.` : null
+    const welcome = plan === 'coaching' ? `Bonjour ${a.prenom}, ici Myfit. J’ai bien reçu ta fiche : ${fmt(cal.k)} kcal par jour, ${a.repas} repas. Ta journée est prête dans Programme. Écris-moi ici si une recette ne te va pas.` : null
     subscribe({ ...profile(a), prenom: a.prenom.trim(), plan, email: email.trim(), cible: a.cible }, entries, welcome)
     next()
   }
@@ -481,7 +481,7 @@ export default function Funnel() {
     case 'essai': body = <>{H(Q.essai.q(a))}<Sub k="essai" /><Choice options={ESSAIS} value={a.essai} onPick={pick('essai')} /></>; break
     case 'load': body = <Loading a={a} onDone={next} />; break
     case 'result': body = <Result a={a} cal={cal} day={day} />; action = <Btn>Je débloque mon programme</Btn>; break
-    case 'proof': body = <Proof a={a} />; action = <Btn>On construit mon programme</Btn>; break
+    case 'proof': body = <Proof a={a} />; action = <Btn>Je construis mon programme</Btn>; break
     case 'pricing': body = <Pricing a={a} onPick={(p) => { sfx.select(); setPlan(p); next() }} />; break
     case 'pay': body = <Pay a={a} plan={plan} setPlan={setPlan} email={email} onDone={finish} />; action = <Btn type="submit" form="f-pay" icon="check">Je démarre ma formule {planById(plan).n}</Btn>; break
     case 'done':
