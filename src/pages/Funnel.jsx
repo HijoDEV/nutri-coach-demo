@@ -11,7 +11,8 @@ import { useStore } from '../store'
 import { Logo, Ring, MacroBars, Num, fmt } from '../ui'
 import { Stack } from './Recipes'
 import { IPhone } from '../phone'
-import { Ruler, Carousel, StopSlider, SwipeDeck, DayBuilder, PhotoToggles } from '../funnel/inputs'
+import { Ruler, Carousel, StopSlider, SwipeDeck, DayBuilder, PhotoToggles, PH } from '../funnel/inputs'
+import PHOTOS from '../lib/photos.json'
 
 const QUESTIONS = ['prenom', 'objectif', 'proof', 'sexe', 'age', 'mesures', 'cible', 'activite', 'login', 'freins', 'temps', 'repas', 'exclus', 'essai']
 const flowOf = (a) => [...QUESTIONS.filter((s) => !(s === 'cible' && a.objectif === 'maintien')), 'load', 'result', 'pricing', 'pay', 'done']
@@ -43,6 +44,37 @@ function linesFor(step, a) {
   if (Q[step]) return [{ id: 'q-' + step, text: Q[step].q(a) }]
   const S = { load: LOAD, result: RESULT, proof: PROOF, pricing: PRICING, done: DONE }[step]
   return S ? [{ id: step, text: S.say }] : []
+}
+
+/* ---------- Confirmation : visuel et rappel de la réponse ---------- */
+const lbl = (list, v) => list.find((o) => o[0] === v)
+const ico = (name, n) => <span className="tm-ic"><QIcon name={name} n={n} size={34} /></span>
+function okMedia(k, a, n) {
+  const sans = (x) => 'Sans ' + lbl(EXCLUS, x)[1].replace(/^(La |Le |Les )/, '').toLowerCase()
+  switch (k) {
+    case 'prenom': return { m: <span className="tm-ic tm-l">{a.prenom.trim()[0]?.toUpperCase()}</span>, l: 'Ton programme' }
+    case 'objectif': { const o = lbl(OBJECTIFS, a.objectif); return { m: ico(o[3]), l: o[1] } }
+    case 'sexe': return { m: ico(a.sexe === 'F' ? 'femme' : 'homme'), l: a.sexe === 'F' ? 'Une femme' : 'Un homme' }
+    case 'age': { const o = lbl(AGES, a.age); return { m: <span className="tm-ic tm-n">{a.age === '55' ? '55+' : o[1].split(' ')[0] + '–' + o[1].split(' ')[2]}</span>, l: o[1] } }
+    case 'mesures': return { m: ico('ruler'), l: `${a.taille} cm · ${kg(a.poids)}` }
+    case 'cible': { const d = a.cible - a.poids; return { m: ico('target'), l: `Objectif ${kg(a.cible)} · ${d > 0 ? '+' : '−'}${kg(Math.abs(d))}` } }
+    case 'activite': { const o = lbl(ACTIVITES, a.activite); return { m: ico(o[3]), l: o[0] === '1.2' ? 'Pas de sport pour l’instant' : o[1] + ' par semaine' } }
+    case 'login': return { m: ico('profile'), l: a.email }
+    case 'freins': {
+      const f = FREINS.filter(([x]) => a.freins.includes(x))
+      if (!f.length) return { m: ico('plateOk'), l: 'Aucun frein' }
+      return { m: <span className="tm-stack">{f.slice(0, 3).map(([x, , , ic]) => <span key={x} className="tm-ic"><QIcon name={ic} size={26} /></span>)}</span>, l: f.length === 1 ? f[0][1] : `${f.length} points retenus` }
+    }
+    case 'temps': { const o = lbl(TEMPS, a.temps); return { m: ico(o[3]), l: o[1] } }
+    case 'repas': return { m: ico(null, +a.repas), l: `${a.repas} repas par jour` }
+    case 'exclus': {
+      const x = a.exclus.filter((v) => v !== 'rien')
+      if (!x.length) return { m: ico('plateOk'), l: 'Je mange de tout' }
+      return { m: <span className="tm-stack">{x.slice(0, 3).map((v) => <span key={v} className="tm-ph"><img src={`/food/${PHOTOS[PH[v]].f}.webp`} alt="" /></span>)}</span>, l: x.length === 1 ? sans(x[0]) : x.map((v) => sans(v).replace('Sans ', '')).join(', ').replace(/^/, 'Sans ') }
+    }
+    case 'essai': { const o = lbl(ESSAIS, a.essai); return { m: ico(o[3]), l: o[1] } }
+  }
+  return { m: <span className="tm-ic"><Icon name="check" size={18} /></span>, l: '' }
 }
 
 /* ---------- Décor : aliments détourés derrière le verre ---------- */
@@ -345,10 +377,10 @@ export default function Funnel() {
     if (busy.current) return
     busy.current = true
     const na = { ...a, ...patch }; up(patch)
-    const text = OK[k]?.(na, na.exclus.length ? matching(na).all.length : null)
+    const nn = na.exclus.length ? matching(na).all.length : null, text = OK[k]?.(na, nn)
     if (!text) { setTimeout(next, reduced() ? 150 : PICK_DELAY); return }
     const ms = okTime(text)
-    setTimeout(() => { setToast({ text, ms, id: Date.now() }); sfx.toggle(); if (sound && hasVoice()) speak([{ id: 'ok', text }]) }, reduced() ? 0 : 260)
+    setTimeout(() => { setToast({ text, ms, id: Date.now(), ...okMedia(k, { ...na, email: email.trim() }, nn) }); sfx.toggle(); if (sound && hasVoice()) speak([{ id: 'ok', text }]) }, reduced() ? 0 : 260)
     setTimeout(() => { next(); setTimeout(() => setToast(null), LEAVE + 200) }, ms)
   }
   const pick = (k) => (v) => { if (!busy.current) { sfx.select(); affirm(k, { [k]: v }) } }
@@ -483,7 +515,7 @@ export default function Funnel() {
         </div>
       </main>
       <div className="f-toast-wrap" role="status" aria-live="polite">
-        {toast && <div className="f-toast glass" key={toast.id} style={{ '--ms': toast.ms + 'ms' }}><span className="f-toast-ic"><Icon name="check" size={18} /></span><p>{toast.text}</p><i aria-hidden="true" /></div>}
+        {toast && <div className="f-toast glass" key={toast.id} style={{ '--ms': toast.ms + 'ms' }}><span className="f-toast-m">{toast.m}<span className="tm-ok"><Icon name="check" size={11} /></span></span><div className="f-toast-t">{toast.l && <b>{toast.l}</b>}<p>{toast.text}</p></div><i aria-hidden="true" /></div>}
       </div>
     </div>
   )

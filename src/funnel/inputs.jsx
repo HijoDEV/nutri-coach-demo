@@ -158,7 +158,7 @@ export function DayBuilder({ n, onChange }) {
 }
 
 /* Photos à toucher : ce que tu ne manges pas */
-const PH = { viande: 'Poulet filet cuit', poisson: 'Saumon cuit', lait: 'Fromage blanc 0 %', gluten: 'Pain complet' }
+export const PH = { viande: 'Poulet filet cuit', poisson: 'Saumon cuit', lait: 'Fromage blanc 0 %', gluten: 'Pain complet' }
 export function PhotoToggles({ options, value, onChange, none, onNone }) {
   const tog = (v) => {
     if (v === none) { sfx.select(); onChange([v]); onNone?.(); return }

@@ -32,6 +32,9 @@ const I = {
   sprout: <><path d="M20 34V19" /><path className="a" d="M20 23c0-6.5-5.5-10-12-9.5 0 6.5 5 9.5 12 9.5Z" /><path d="M20 23c0-6.5-5.5-10-12-9.5 0 6.5 5 9.5 12 9.5Z" /><path className="red" d="M20 19c0-6.5 5.5-10.5 12-10 0 6.5-5 10-12 10Z" /><path d="M20 19c0-6.5 5.5-10.5 12-10 0 6.5-5 10-12 10Z" /><path d="M12 34.5h16" /></>,
   phoneList: <><rect x="11.5" y="4.5" width="17" height="31" rx="4" /><rect className="a" x="14.5" y="9" width="11" height="21" rx="1.5" /><path d="M17 14h6M17 19h6M17 24h3.5" /><path d="M18 32.5h4" /></>,
   lock: <><path d="M14 18v-4a6 6 0 0 1 12 0v4" /><rect className="red" x="9.5" y="18" width="21" height="16" rx="3.5" /><rect x="9.5" y="18" width="21" height="16" rx="3.5" /><circle cx="20" cy="24.5" r="1.8" fill="#fff" /><path d="M20 26.3v3" /></>,
+  ruler: <><rect className="a" x="3.5" y="13" width="33" height="14" rx="3" /><rect x="3.5" y="13" width="33" height="14" rx="3" /><path d="M9 13v5M14 13v3.5M24 13v3.5M29 13v5" /><path className="r" d="M19 13v7" /><circle className="red" cx="19" cy="22.5" r="1.6" /></>,
+  profile: <><rect x="5" y="8" width="30" height="24" rx="4" /><circle className="red" cx="14.5" cy="18" r="4" /><path className="a" d="M8.5 28.5a6 6 0 0 1 12 0Z" /><path d="M8.5 28.5a6 6 0 0 1 12 0M24 16h6.5M24 21h6.5M24 26h4" /></>,
+  target: <><circle cx="18" cy="22" r="12.5" /><circle className="a" cx="18" cy="22" r="7.5" /><circle cx="18" cy="22" r="7.5" /><circle className="red" cx="18" cy="22" r="3" /><path d="M18 22 33 7" /><path className="r" d="M27.5 6.5h6v6" /></>,
   whistle: <><circle className="red" cx="15" cy="24" r="8.5" /><path d="M23.5 24A8.5 8.5 0 1 1 15 15.5h19.5V22H24" /><circle cx="15" cy="24" r="2.5" fill="#fff" /><path className="r" d="M34.5 15.5c1.5-4 0-8-4-9.5" /></>,
 }
 export const meals = (n) => {
