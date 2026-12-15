@@ -395,3 +395,11 @@
 .lg-hint { min-height: 24px; margin-top: 12px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: var(--ink2); }
 .lg-hint .ic { flex: none; color: var(--red); }
 .lg-fix { font-weight: 600; color: var(--ink); text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 3px; min-height: 44px; text-align: left; }
+
+/* Âge sur grand écran : toutes les tranches visibles, sans défilement */
+@media (min-width: 761px) {
+  .car { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; overflow: visible; margin: 0; padding: 4px 0 8px; scroll-snap-type: none; }
+  .car-c { width: auto; min-width: 0; min-height: 132px; padding: 16px 18px; border-radius: 22px; }
+  .car-c b { font-size: 44px; white-space: nowrap; }
+  .car-c .opt-ok { top: 12px; right: 12px; }
+}

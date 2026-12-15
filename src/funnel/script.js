@@ -56,7 +56,7 @@ export const Q = {
   prenom: { q: () => 'Pour commencer, comment tu t’appelles ?', say: 'Pour commencer, comment tu t’appelles ?', sub: 'Ton prénom suffit.' },
   objectif: { q: (a) => `Enchantée, ${a.prenom}. Qu’est-ce qui t’amène ?`, say: 'Enchantée. Qu’est-ce qui t’amène ?', sub: 'Choisis ce qui compte le plus pour toi en ce moment.' },
   sexe: { q: () => 'Pour calculer ton métabolisme, tu es…', say: 'Pour calculer ton métabolisme, tu es une femme, ou un homme ?', sub: 'À poids égal, les besoins ne sont pas les mêmes. La formule en tient compte.' },
-  age: { q: () => 'Quelle est ta tranche d’âge ?', say: 'Quelle est ta tranche d’âge ?', sub: 'Fais défiler et touche la tienne. Le métabolisme ralentit un peu avec les années : je l’intègre au calcul.' },
+  age: { q: () => 'Quelle est ta tranche d’âge ?', say: 'Quelle est ta tranche d’âge ?', sub: 'Le métabolisme ralentit un peu avec les années : je l’intègre au calcul.' },
   mesures: { q: () => 'Ta taille et ton poids aujourd’hui ?', say: 'Quelles sont ta taille et ton poids, aujourd’hui ? Fais glisser les réglettes.', sub: 'Fais glisser les réglettes. Personne d’autre ne voit ces chiffres sans ton accord.' },
   cible: { q: (a) => (a.objectif === 'masse' ? 'Et quel poids tu vises ?' : 'Et quel poids tu aimerais atteindre ?'), say: 'Et quel poids tu aimerais atteindre ?', sub: 'Vise un objectif réaliste. Tu pourras le changer à tout moment.' },
   activite: { q: () => 'Combien de séances de sport par semaine ?', say: 'Combien de séances de sport fais-tu par semaine ?', sub: 'Fais glisser le curseur. Marche, salle, course, foot : tout compte.' },
