@@ -20,7 +20,7 @@ function Menu({ c, cal, last, entries, go }) {
     <>
       <div className="hello">
         <p className="mu small">{new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-        <h1>Salut {c.prenom}</h1>
+        <h1>Salut <span className="fn">{c.prenom}</span></h1>
       </div>
       <Quota cal={cal} e={today} title="Quota du jour" size={140} />
       <div className="row-btns"><button type="button" className="btn ghost grow" onClick={() => go('prog')}><Icon name="calendar" size={18} />Mon programme</button><button type="button" className="btn ghost grow" onClick={() => go('rec')}><Icon name="plate" size={18} />Les recettes</button></div>
@@ -213,7 +213,7 @@ export default function ClientApp() {
       <aside className="phone-side">
         <a href="#/" className="link">Je reviens à l’accueil</a>
         <h2>L’app Nutri-Sport</h2>
-        <p className="mu">Tu es connecté comme {c.prenom}, formule {planById(c.plan || 'coaching')?.n}. Tout fonctionne : ouvre une recette, ajoute-la à ta semaine, note ta pesée{(c.plan || 'coaching') === 'coaching' ? ', écris à Myfit. Myfit voit tout depuis son espace.' : '.'}</p>
+        <p className="mu">Tu es connecté comme <span className="fn fn-s">{c.prenom}</span>, formule {planById(c.plan || 'coaching')?.n}. Tout fonctionne : ouvre une recette, ajoute-la à ta semaine, note ta pesée{(c.plan || 'coaching') === 'coaching' ? ', écris à Myfit. Myfit voit tout depuis son espace.' : '.'}</p>
         <a className="btn ghost sm" href="#/coach"><Icon name="users" size={16} />Je vois l’espace de Myfit</a>
       </aside>
       <div className="phone">
