@@ -425,3 +425,8 @@
 @media (min-width: 761px) { .f-toast-wrap { padding-bottom: 32px; } .f-toast p { font-size: 17px; } }
 @media (min-width: 1021px) { .f-toast-wrap { justify-content: flex-start; padding-left: max(32px, calc((100vw - 1180px) / 2 + 32px)); } }
 @media (prefers-reduced-motion: reduce) { .f-toast, .f-toast-m, .tm-ok { animation: none; } .f-toast > i { animation: none; display: none; } }
+
+/* Prénom : écrit au feutre, en rouge, comme noté à la main par le coach */
+.fn { font-family: 'Permanent Marker', var(--fd); font-weight: 400; font-style: normal; text-transform: none; letter-spacing: 0; color: var(--red); display: inline-block; transform: rotate(-2deg); font-size: .9em; line-height: 1; padding: 0 .04em; }
+.f-toast .fn, blockquote .fn, .hp-hello .fn { color: var(--red-ink); font-size: 1em; transform: none; }
+#f-prenom:not(:placeholder-shown) { font: 400 clamp(28px, 7.5vw, 36px) 'Permanent Marker', var(--fd); text-transform: none; color: var(--red); }

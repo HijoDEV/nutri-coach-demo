@@ -46,6 +46,13 @@ function linesFor(step, a) {
   return S ? [{ id: step, text: S.say }] : []
 }
 
+/* ---------- Prénom mis en avant : écriture au feutre, en rouge ---------- */
+const N = ({ n }) => <span className="fn">{n}</span>
+function nm(t, n) {
+  if (!n || typeof t !== 'string' || !t.includes(n)) return t
+  return t.split(n).flatMap((x, k) => (k ? [<N key={k} n={n} />, x] : [x]))
+}
+
 /* ---------- Confirmation : visuel et rappel de la réponse ---------- */
 const lbl = (list, v) => list.find((o) => o[0] === v)
 const ico = (name, n) => <span className="tm-ic"><QIcon name={name} n={n} size={34} /></span>
@@ -155,7 +162,7 @@ function Live({ a }) {
         <IPhone screenClass="live">
           <div className="hp-top"><Logo small /><span className="av">{(a.prenom || '?')[0].toUpperCase()}</span></div>
           <p className="hp-date">Ton programme</p>
-          <p className="hp-hello">{a.prenom ? `Salut ${a.prenom}` : 'Salut'}</p>
+          <p className="hp-hello">Salut{a.prenom && <> <N n={a.prenom} /></>}</p>
           {obj && <span className="pill red lv-pill">{obj[1]}</span>}
           <div className="hp-card">
             {cal ? <div className="hp-row"><Ring value={cal.k} max={cal.k} size={112} stroke={10} caption="kcal par jour" /><MacroBars t={{ p: cal.p, c: cal.c, l: cal.l }} cal={cal} compact /></div>
@@ -183,7 +190,7 @@ function Loading({ a, onDone }) {
   return (
     <div className="f-load">
       <div className="load-ring" style={{ '--p': pct }}><b className="num">{pct}<small>%</small></b></div>
-      <h1 tabIndex={-1} className="f-q c">{a.prenom}, je prépare ton programme.</h1>
+      <h1 tabIndex={-1} className="f-q c"><N n={a.prenom} />, je prépare ton programme.</h1>
       <ol className="load-list glass" aria-live="polite">{steps.map((s, i) => <li key={s} className={i < k ? 'ok' : i === k ? 'cur' : ''}><span className="ld-ic">{i < k ? <Icon name="check" size={15} /> : <i />}</span>{s}</li>)}</ol>
     </div>
   )
@@ -214,7 +221,7 @@ function Result({ a, cal, day }) {
   const { all } = matching(a)
   return (
     <div className="f-res">
-      <h1 tabIndex={-1} className="f-q big">{a.prenom}, voici ton programme.</h1>
+      <h1 tabIndex={-1} className="f-q big"><N n={a.prenom} />, voici ton programme.</h1>
       <div className="res-grid">
         <section className="res-box glass">
           <h2 className="res-h">Tes chiffres du jour</h2>
@@ -251,7 +258,7 @@ function Result({ a, cal, day }) {
 function Proof({ a }) {
   return (
     <div className="f-proof">
-      <h1 tabIndex={-1} className="f-q">Tu ne te lances pas seul, {a.prenom}.</h1>
+      <h1 tabIndex={-1} className="f-q">Tu ne te lances pas seul, <N n={a.prenom} />.</h1>
       <p className="f-sub">{PROOF.goal[a.objectif]}</p>
       <div className="pf-stats">
         <div className="pf-stat glass"><b className="num">{PROOF.membres}<span>+</span></b><p>personnes ont rejoint le programme de Myfit</p></div>
@@ -261,7 +268,7 @@ function Proof({ a }) {
         <img src="/myfit-full.webp" alt="Myfit, coach nutrition et sport" width="800" height="1200" />
         <div>
           <span className="pf-mark" aria-hidden="true"><svg width="30" height="23" viewBox="0 0 34 26"><path d="M0 26V15.6C0 6.8 4.6 1.6 13.4 0l1.4 4.2C9.6 5.6 7.4 8.8 7.2 13H14v13Zm19 0V15.6C19 6.8 23.6 1.6 32.4 0l1.4 4.2c-5.2 1.4-7.4 4.6-7.6 8.8H33v13Z" /></svg></span>
-          <blockquote>{a.prenom}, {PROOF.quote.charAt(0).toLowerCase() + PROOF.quote.slice(1)}</blockquote>
+          <blockquote><N n={a.prenom} />, {PROOF.quote.charAt(0).toLowerCase() + PROOF.quote.slice(1)}</blockquote>
           <figcaption><b>Myfit</b><span>Coach nutrition et sport, créateur de Nutri-Sport</span></figcaption>
         </div>
       </figure>
@@ -276,7 +283,7 @@ function Pricing({ a, onPick }) {
   const why = rec === 'coaching' ? (a.essai === 'coach' ? 'Tu as déjà été suivi : Myfit reprend ce rôle.' : 'Tu lâches souvent après quelques semaines : Myfit te relance.') : 'Tes calories, ta semaine et ta liste de courses, prêtes chaque jour.'
   return (
     <div className="f-price">
-      <h1 tabIndex={-1} className="f-q big">Choisis ta formule, {a.prenom}.</h1>
+      <h1 tabIndex={-1} className="f-q big">Choisis ta formule, <N n={a.prenom} />.</h1>
       <p className="f-sub">Sans engagement : tu arrêtes quand tu veux, depuis ton profil.</p>
       <div className="fp-grid">{PLANS.map((p) => {
         const on = p.id === rec
@@ -303,7 +310,7 @@ function Pay({ a, plan, setPlan, email, onDone }) {
   const p = planById(plan)
   return (
     <form id="f-pay" className="f-pay" onSubmit={(e) => { e.preventDefault(); onDone() }}>
-      <h1 tabIndex={-1} className="f-q">Dernière étape, {a.prenom}.</h1>
+      <h1 tabIndex={-1} className="f-q">Dernière étape, <N n={a.prenom} />.</h1>
       <div className="pay-sum glass">
         <div><small className="mu">Ta formule</small><b>{p.n}</b></div>
         <div className="r"><b className="num">{fmt(perDay(p.m), 2)} € <small>par jour</small></b><small className="mu">{eur(p.m)} par mois</small></div>
@@ -400,7 +407,7 @@ export default function Funnel() {
     next()
   }
 
-  const H = (t) => <h1 tabIndex={-1} className="f-q">{t}</h1>
+  const H = (t) => <h1 tabIndex={-1} className="f-q">{nm(t, a.prenom.trim())}</h1>
   const Sub = ({ k }) => (Q[k]?.sub ? <p className="f-sub">{Q[k].sub}</p> : null)
   const delta = a.cible != null ? a.cible - a.poids : 0
   const cibleOk = a.objectif === 'masse' ? delta > 0 : delta < 0
@@ -481,7 +488,7 @@ export default function Funnel() {
       body = (
         <div className="f-done">
           <span className="done-ic"><Icon name="check" size={38} /></span>
-          <h1 tabIndex={-1} className="f-q big c">Bienvenue, {a.prenom}.</h1>
+          <h1 tabIndex={-1} className="f-q big c">Bienvenue, <N n={a.prenom} />.</h1>
           <p className="f-sub c">Ta formule {planById(plan).n} est active. Ta première journée est déjà dans ton programme{plan === 'coaching' ? ', et Myfit t’a laissé un message' : ''}.</p>
         </div>
       )
@@ -515,7 +522,7 @@ export default function Funnel() {
         </div>
       </main>
       <div className="f-toast-wrap" role="status" aria-live="polite">
-        {toast && <div className="f-toast glass" key={toast.id} style={{ '--ms': toast.ms + 'ms' }}><span className="f-toast-m">{toast.m}<span className="tm-ok"><Icon name="check" size={11} /></span></span><div className="f-toast-t">{toast.l && <b>{toast.l}</b>}<p>{toast.text}</p></div><i aria-hidden="true" /></div>}
+        {toast && <div className="f-toast glass" key={toast.id} style={{ '--ms': toast.ms + 'ms' }}><span className="f-toast-m">{toast.m}<span className="tm-ok"><Icon name="check" size={11} /></span></span><div className="f-toast-t">{toast.l && <b>{toast.l}</b>}<p>{nm(toast.text, a.prenom.trim())}</p></div><i aria-hidden="true" /></div>}
       </div>
     </div>
   )
