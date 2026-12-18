@@ -5,7 +5,7 @@ import { Q, OK, OBJECTIFS, AGES, ACTIVITES, FREINS, TEMPS, REPAS, EXCLUS, ESSAIS
 import { speak, stop, onSpeaking, hasVoice } from '../funnel/voice'
 import { sfx, setSfx } from '../funnel/sfx'
 import { needs, matching, firstDay, projection, profile, ready } from '../funnel/plan'
-import { PLANS, perDay, eur, planById } from '../lib/plans'
+import { PLANS, perDay, eur, planById, WHOP } from '../lib/plans'
 import { TO_PROG } from '../lib/recipes'
 import { useStore } from '../store'
 import { Logo, Ring, MacroBars, Num, fmt } from '../ui'
@@ -334,7 +334,7 @@ function Pricing({ a, onPick, onGift }) {
 }
 
 function Pay({ a, plan, setPlan, email, gift, onDone }) {
-  const p = planById(plan)
+  const p = planById(plan), whop = !gift && WHOP[plan]
   return (
     <form id="f-pay" className="f-pay" onSubmit={(e) => { e.preventDefault(); onDone() }}>
       <h1 tabIndex={-1} className="f-q">Dernière étape, <N n={a.prenom} />.</h1>
@@ -349,7 +349,8 @@ function Pay({ a, plan, setPlan, email, gift, onDone }) {
         {gift ? <li><Icon name="check" size={16} />Aucun paiement, aucune carte bancaire : ton accès est offert par Myfit.</li> : <><li><Icon name="check" size={16} />Tu changes de formule quand tu veux.</li>
         <li><Icon name="check" size={16} />Sans engagement : tu arrêtes en deux clics.</li></>}
       </ul>
-      {!gift && <p className="demo-note">Démonstration : aucun paiement n’est demandé et aucune carte n’est enregistrée.</p>}
+      {whop ? <p className="pay-whop"><Icon name="lock" size={16} />Paiement sécurisé par Whop. Tu reviens ici automatiquement une fois le paiement validé.</p>
+        : !gift && <p className="demo-note">Démonstration : aucun paiement n’est demandé et aucune carte n’est enregistrée.</p>}
     </form>
   )
 }
@@ -428,12 +429,34 @@ export default function Funnel() {
     addEventListener('keydown', h); return () => removeEventListener('keydown', h)
   }, [step])
 
-  const finish = () => {
+  // Paiement Whop : on garde les réponses le temps du paiement, puis Whop renvoie sur #/commencer?paye=1
+  const KEY = 'ns-funnel-whop'
+  const [paid, setPaid] = useState(false)
+  useEffect(() => {
+    if (!/[?&]paye=1/.test(location.hash)) return
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null')
+      if (s && Date.now() - s.ts < 6 * 3600e3) { setA(s.a); setPlan(s.plan); setEmail(s.email); setPaid(true) }
+    } catch { /* stockage indisponible */ }
+  }, [])
+  useEffect(() => {
+    if (!paid || !cal) return
+    setPaid(false); complete(); localStorage.removeItem(KEY)
+    history.replaceState(null, '', '#/commencer'); setI(flow.indexOf('done'))
+  }, [paid, cal])
+  const pay = () => {
+    const url = !gift && WHOP[plan]
+    if (!url) return finish()
+    try { localStorage.setItem(KEY, JSON.stringify({ a, plan, email: email.trim(), ts: Date.now() })) } catch { /* stockage indisponible */ }
+    sfx.success(); location.href = url
+  }
+
+  const complete = () => {
     const entries = day.map((d) => ({ meal: TO_PROG[d.r.m], food: d.r.n, grams: 100 * d.por, p: d.r.p, c: d.r.c, l: d.r.l, rid: d.r.id, por: d.por }))
     const welcome = plan === 'coaching' ? `Bonjour ${a.prenom}, ici Myfit. J’ai bien reçu ta fiche : ${fmt(cal.k)} kcal par jour, ${a.repas} repas. Ta journée est prête dans Programme. Écris-moi ici si une recette ne te va pas.` : null
     subscribe({ ...profile(a), prenom: a.prenom.trim(), plan, email: email.trim(), cible: a.cible, gift: gift?.code }, entries, welcome)
-    next()
   }
+  const finish = () => { complete(); next() }
 
   const H = (t) => <h1 tabIndex={-1} className="f-q">{nm(t, a.prenom.trim())}</h1>
   const Sub = ({ k }) => (Q[k]?.sub ? <p className="f-sub">{Q[k].sub}</p> : null)
@@ -511,7 +534,7 @@ export default function Funnel() {
     case 'result': body = <Result a={a} cal={cal} day={day} />; action = <Btn>Je débloque mon programme</Btn>; break
     case 'proof': body = <Proof a={a} />; action = <Btn>Je construis mon programme</Btn>; break
     case 'pricing': body = <Pricing a={a} onPick={(p) => { sfx.select(); setGift(null); setPlan(p); next() }} onGift={(g) => { sfx.success(); setGift(g); setPlan(g.plan); next() }} />; break
-    case 'pay': body = <Pay a={a} plan={plan} setPlan={setPlan} email={email} gift={gift} onDone={finish} />; action = <Btn type="submit" form="f-pay" icon="check">{gift ? 'J’active mon accès offert' : `Je démarre ma formule ${planById(plan).n}`}</Btn>; break
+    case 'pay': body = <Pay a={a} plan={plan} setPlan={setPlan} email={email} gift={gift} onDone={pay} />; action = <Btn type="submit" form="f-pay" icon={!gift && WHOP[plan] ? 'lock' : 'check'}>{gift ? 'J’active mon accès offert' : WHOP[plan] ? `Je paie ma formule ${planById(plan).n}` : `Je démarre ma formule ${planById(plan).n}`}</Btn>; break
     case 'done':
       body = (
         <div className="f-done">

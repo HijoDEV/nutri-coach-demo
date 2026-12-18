@@ -14,6 +14,16 @@ export const PLANS = [
     items: ['Tout ce qu’il y a dans Programme', 'Myfit suit ta fiche et ton quota du jour', 'Messages texte et vocaux avec Myfit', 'Ton programme ajusté avec lui'],
   },
 ]
+// Liens de paiement Whop, un par formule (Whop > Checkout links > lien d'abonnement mensuel).
+// Dans chaque lien Whop, régler « Redirect after checkout » sur :
+//   https://nutri-coach-demo.vercel.app/#/commencer?paye=1
+// Tant qu'un lien est vide, le parcours crée le compte sans paiement (mode démonstration).
+export const WHOP = {
+  recettes: '',
+  programme: '',
+  coaching: '',
+}
+
 export const perDay = (m) => Math.round((m / 30) * 100) / 100
 export const eur = (n) => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'
 export const planById = (id) => PLANS.find((p) => p.id === id)
