@@ -199,29 +199,36 @@ function Loading() {
   return <div className="skel-wrap" aria-busy="true" aria-label="Chargement"><Skel h={14} w="40%" /><Skel h={34} w="60%" style={{ margin: '8px 0 18px' }} /><div className="card"><div className="quota-body"><Skel h={140} w={140} r={999} /><div className="grow">{[0, 1, 2].map((i) => <Skel key={i} h={30} style={{ marginBottom: 12 }} />)}</div></div></div><div className="card"><Skel h={20} w="45%" /><Skel h={60} style={{ marginTop: 14 }} /></div></div>
 }
 
-export default function ClientApp() {
+export default function ClientApp({ viewAs }) {
   const { clients, weights, entries, me } = useStore()
+  const coach = !!viewAs // Myfit consulte l'espace d'un élève depuis son espace admin
   const [tab, setTab] = useState(() => (location.hash.includes('recettes') ? 'rec' : 'menu'))
   const boot = useBoot(550)
-  const c = clients.find((x) => x.id === me)
+  const c = clients.find((x) => x.id === (viewAs || me))
+  if (!c && coach) return <div className="phone-page"><div className="phone"><div className="app"><div className="app-main"><div className="empty"><p>Cet élève n’existe plus.</p><a className="btn" href="#/coach">Je reviens à mes élèves</a></div></div></div></div></div>
   if (!c) return <div className="phone-page"><div className="phone"><div className="app"><div className="app-main"><div className="empty"><p>Ce compte client a été supprimé dans l’espace coach. Recharge la page pour réinitialiser la démo.</p></div></div></div></div></div>
   const w = weights[c.id] || [], e = entries[c.id] || []
   const last = w.length ? +w[w.length - 1].kg : c.poids, cal = calc(c, last)
   const go = (t) => { setTab(t); document.querySelector('.app-main')?.scrollTo({ top: 0 }) }
   return (
     <div className="phone-page">
-      <aside className="phone-side">
+      {coach ? <aside className="phone-side">
+        <a href={`#/coach/fiche/${c.id}`} className="link">Je reviens à la fiche de {c.prenom}</a>
+        <h2>Espace de {c.prenom} {c.nom}</h2>
+        <p className="mu">Tu vois l’app exactement comme {c.prenom} la voit : scan, programme, recettes, suivi, courses. Ce que tu changes ici est enregistré sur son compte. Dans l’onglet Myfit, tu lui réponds en tant que coach.</p>
+      </aside> : <aside className="phone-side">
         <a href="#/" className="link">Je reviens à l’accueil</a>
         <h2>L’app Nutri-Sport</h2>
         <p className="mu">Tu es connecté comme <span className="fn fn-s">{c.prenom}</span>, formule {planById(c.plan || 'coaching')?.n}. Tout fonctionne : ouvre une recette, ajoute-la à ta semaine, note ta pesée{(c.plan || 'coaching') === 'coaching' ? ', écris à Myfit. Myfit voit tout depuis son espace.' : '.'}</p>
         <a className="btn ghost sm" href="#/coach"><Icon name="users" size={16} />Je vois l’espace de Myfit</a>
-      </aside>
+      </aside>}
       <div className="phone">
         <div className="app">
           <header className="app-top">
             <a href="#/" aria-label="Accueil"><Logo small /></a>
             <span className="av" aria-label={`Connecté : ${c.prenom} ${c.nom}`}>{initials(c)}</span>
           </header>
+          {coach && <div className="view-bar" role="status"><Icon name="eye" size={16} /><span>Vue Myfit · espace de <b>{c.prenom}</b></span><a href={`#/coach/fiche/${c.id}`} className="view-x" aria-label={`Je reviens à la fiche de ${c.prenom}`}><Icon name="x" size={16} /></a></div>}
           <main className="app-main" id="main">
             {boot ? <Loading /> : <div className="fade" key={tab}>
               {tab === 'menu' && <Menu c={c} cal={cal} last={last} entries={e} go={go} />}
@@ -229,7 +236,7 @@ export default function ClientApp() {
               {tab === 'rec' && <Recettes c={c} />}
               {tab === 'suivi' && <Suivi c={c} w={w} cal={cal} />}
               {tab === 'cour' && <Courses entries={e} />}
-              {tab === 'msg' && <><h1 className="pg-t">Mon coach</h1><div className="card chat-card"><div className="coach-head"><img className="av-ph" src="/myfit.jpg" alt="" width="40" height="40" /><div><b>Myfit</b><small className="mu">Ton coach · formule Coaching</small></div></div><Chat cid={c.id} me="client" other="Coach" /></div></>}
+              {tab === 'msg' && <><h1 className="pg-t">Mon coach</h1><div className="card chat-card"><div className="coach-head"><img className="av-ph" src="/myfit.jpg" alt="" width="40" height="40" /><div><b>Myfit</b><small className="mu">Ton coach · formule Coaching</small></div></div><Chat cid={c.id} me={coach ? 'coach' : 'client'} other={coach ? c.prenom : 'Coach'} /></div></>}
               {tab === 'scan' && <Scan c={c} />}
             </div>}
           </main>

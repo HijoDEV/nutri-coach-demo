@@ -80,6 +80,7 @@ function Fiche({ c }) {
           <p className="mu small">{c.sexe === 'F' ? 'Femme' : 'Homme'} · {c.age} ans · {c.taille} cm · {ACT.find((a) => a[0] === c.activite)?.[1]} · suivi{c.sexe === 'F' ? 'e' : ''} depuis le {fdate(c.depuis, { day: 'numeric', month: 'long' })}</p>
         </div>
         <span className={'pill ' + (c.invite_code ? '' : 'ok')}>{c.invite_code ? 'Compte non créé' : 'Compte actif'}</span>
+        <a className="btn" href={`#/coach/eleve/${c.id}`}><Icon name="eye" size={18} />Je vois son espace</a>
       </header>
 
       {c.invite_code && <div className="banner"><Icon name="key" size={18} /><span>Code d’invitation : <b className="num code-inline">{c.invite_code}</b> · lien <span className="mono">{location.origin}/?code={c.invite_code}</span></span></div>}
@@ -123,8 +124,9 @@ function Loading() {
 
 export default function CoachDash() {
   const { clients, weights, messages } = useStore()
-  const [sel, setSel] = useState('c1'), [q, setQ] = useState(''), [add, setAdd] = useState(false)
+  const [sel, setSel] = useState(() => location.hash.match(/^#\/coach\/fiche\/(.+)$/)?.[1] || 'c1'), [q, setQ] = useState(''), [add, setAdd] = useState(false)
   const boot = useBoot(600)
+  useEffect(() => { const h = () => { const m = location.hash.match(/^#\/coach\/fiche\/(.+)$/); if (m) setSel(m[1]) }; addEventListener('hashchange', h); return () => removeEventListener('hashchange', h) }, [])
   const c = clients.find((x) => x.id === sel) || clients[0]
   const list = clients.filter((x) => nz(x.prenom + ' ' + x.nom).includes(nz(q)))
   const active = clients.filter((x) => !x.invite_code).length

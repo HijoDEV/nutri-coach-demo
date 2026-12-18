@@ -341,6 +341,7 @@ button.c-row:hover { background: var(--bg); }
   .hide-sm { display: none; }
   .kpis { grid-template-columns: 1fr 1fr; } .kpi b { font-size: 28px; }
   .f-head h1 { font-size: 34px; } .f-head .pill { display: none; }
+  .f-head { flex-wrap: wrap; } .f-head .btn { width: 100%; justify-content: center; }
   .banner { align-items: flex-start; }
 }
 @media (max-width: 500px) {
@@ -393,3 +394,10 @@ button.c-row:hover { background: var(--bg); }
 .av-ph { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
 .chips .chip { flex: none; }
 .row-btns .btn { flex: 1 1 0; padding: 0 10px; font-size: 13.5px; }
+
+/* Myfit consulte l'espace d'un élève : bandeau permanent en haut de l'app */
+.view-bar { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; margin: 0 12px 4px; padding: 4px 4px 4px 14px; border-radius: 14px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 500; }
+.view-bar span { flex: 1; min-width: 0; }
+.view-bar b { font-weight: 700; }
+.view-x { width: 44px; height: 32px; display: grid; place-items: center; border-radius: 10px; color: #fff; }
+.view-x:hover, .view-x:focus-visible { background: rgba(255, 255, 255, .14); }
