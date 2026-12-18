@@ -312,7 +312,7 @@ export default function Landing() {
               </div>
             )
           })}</div>
-          <p className="plans-note"><img src="/myfit.jpg" alt="" width="32" height="32" />Tu suis déjà l’accompagnement de Myfit ? La formule Coaching est incluse : entre ton code d’accès dans l’app.</p>
+          <p className="plans-note"><img src="/myfit.jpg" alt="" width="32" height="32" />Myfit t’a offert un accès ? Entre ton code à la fin du questionnaire : aucun paiement ne te sera demandé.</p>
         </section>
 
         <section id="questions" className="c-sec wrap narrow">

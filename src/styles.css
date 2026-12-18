@@ -401,3 +401,16 @@ button.c-row:hover { background: var(--bg); }
 .view-bar b { font-weight: 700; }
 .view-x { width: 44px; height: 32px; display: grid; place-items: center; border-radius: 10px; color: #fff; }
 .view-x:hover, .view-x:focus-visible { background: rgba(255, 255, 255, .14); }
+
+/* Accès offerts : liste et création, dans la barre latérale de Myfit */
+.gifts { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.g-list { display: grid; gap: 2px; max-height: 168px; overflow-y: auto; }
+.g-row { display: flex; align-items: center; gap: 8px; padding: 6px 4px 6px 8px; border-radius: 12px; }
+.g-row:hover { background: var(--bg); }
+.g-row .grow { display: grid; gap: 1px; min-width: 0; }
+.g-row b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-row small { font-size: 12.5px; }
+.g-row button.pill { cursor: pointer; }
+.pill.gift { background: var(--red-soft); color: var(--red-ink); }
+.hint-soft { display: flex; align-items: center; gap: 8px; color: var(--ink2); }
+@media (max-width: 760px) { .g-list { display: none; } }

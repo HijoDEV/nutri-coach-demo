@@ -68,7 +68,9 @@ function seed() {
     c4: [M('coach', 'Ton poids est stable, on garde ce plan pour la semaine prochaine.', 60 * 48)],
     c5: [],
   }
-  return { clients, weights, entries, messages, photos: {} }
+  // Accès offerts par Myfit : un code = une inscription gratuite, sans paiement
+  const gifts = [{ code: 'FAMILY', label: 'Mes parents', plan: 'coaching', used_by: null, created: daysAgo(2) }]
+  return { clients, weights, entries, messages, photos: {}, gifts }
 }
 
 // ---------- Store partagé : l'app client et l'espace coach lisent le même état ----------
@@ -99,13 +101,16 @@ export function StoreProvider({ children }) {
         return { id, code: inv }
       },
       newCode: (cid) => { const inv = code(); set((st) => ({ ...st, clients: st.clients.map((c) => (c.id === cid ? { ...c, invite_code: inv } : c)) })); return inv },
+      addGift: (label, plan) => { const c = code(); set((st) => ({ ...st, gifts: [{ code: c, label: label.trim(), plan, used_by: null, created: iso(new Date()) }, ...st.gifts] })); return c },
+      removeGift: (c) => set((st) => ({ ...st, gifts: st.gifts.filter((g) => g.code !== c) })),
       removeClient: (cid) => set((st) => ({ ...st, clients: st.clients.filter((c) => c.id !== cid) })),
       // Fin du parcours d'inscription : crée le compte, remplit le programme du jour, connecte l'abonné.
       subscribe: (f, day, welcome) => {
         const id = 'c' + nextId(), today = iso(new Date())
         set((st) => ({
           ...st,
-          clients: [...st.clients, { id, prenom: f.prenom, nom: '', sexe: f.sexe, age: f.age, taille: f.taille, poids: f.poids, activite: f.activite, objectif: f.objectif, plan: f.plan, email: f.email, cible: f.cible, invite_code: null, depuis: today }],
+          clients: [...st.clients, { id, prenom: f.prenom, nom: '', sexe: f.sexe, age: f.age, taille: f.taille, poids: f.poids, activite: f.activite, objectif: f.objectif, plan: f.plan, email: f.email, cible: f.cible, gift: f.gift || null, invite_code: null, depuis: today }],
+          gifts: f.gift ? st.gifts.map((g) => (g.code === f.gift ? { ...g, used_by: id } : g)) : st.gifts,
           weights: { ...st.weights, [id]: [{ id: nextId(), day: today, kg: f.poids }] },
           entries: { ...st.entries, [id]: day.map((e) => ({ id: nextId(), weekday: TODAY, ...e })) },
           messages: { ...st.messages, [id]: welcome ? [{ id: nextId(), sender: 'coach', body: welcome, ts: Date.now() }] : [] },

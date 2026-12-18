@@ -278,13 +278,40 @@ function Proof({ a }) {
 }
 
 /* ---------- Formules ---------- */
-function Pricing({ a, onPick }) {
+/* Code d'accès offert par Myfit : inscription sans paiement */
+const giftCode = () => (location.hash.match(/[?&]code=([A-Za-z0-9]+)/)?.[1] || '').toUpperCase()
+function giftHint(v, gifts) {
+  const c = v.replace(/\s/g, '').toUpperCase()
+  if (!c) return { hint: '' }
+  if (c.length < 6) return { hint: `Le code fait 6 caractères : il en manque ${6 - c.length}.` }
+  const g = gifts.find((x) => x.code === c)
+  if (!g) return { hint: 'Ce code ne correspond à aucun accès offert. Vérifie-le dans le message de Myfit.' }
+  if (g.used_by) return { hint: 'Ce code a déjà servi pour une inscription. Demande un nouveau code à Myfit.' }
+  return { g }
+}
+function GiftBox({ onGift }) {
+  const { gifts } = useStore()
+  const [open, setOpen] = useState(() => !!giftCode()), [v, setV] = useState(giftCode)
+  const { g, hint } = giftHint(v, gifts)
+  if (!open) return <button type="button" className="gift-open glass" onClick={() => { sfx.toggle(); setOpen(true) }}><Icon name="key" size={18} /><span>J’ai un code d’accès offert par Myfit</span><Icon name="arrow" size={16} /></button>
+  return (
+    <form className={'gift-box glass' + (g ? ' ok' : '')} onSubmit={(e) => { e.preventDefault(); if (g) onGift(g) }}>
+      <label className="lg-f"><span>Code d’accès offert</span><input value={v} onChange={(e) => setV(e.target.value.toUpperCase())} placeholder="6 caractères" maxLength={8} autoCapitalize="characters" autoComplete="off" spellCheck={false} autoFocus={!giftCode()} /></label>
+      {g ? <><p className="gift-ok"><Icon name="check" size={16} /><span>Accès offert par Myfit : formule <b>{planById(g.plan).n}</b>, gratuite.</span></p><button className="btn lg block">J’active mon accès offert<Icon name="arrow" size={20} /></button></>
+        : <p className="lg-hint" aria-live="polite">{hint && <><Icon name="arrow" size={16} />{hint}</>}</p>}
+    </form>
+  )
+}
+
+function Pricing({ a, onPick, onGift }) {
+  const linked = !!giftCode() // arrivé par le lien d'un accès offert : le code passe avant les prix
   const rec = a.essai === 'coach' || a.freins.includes('lache') ? 'coaching' : 'programme'
   const why = rec === 'coaching' ? (a.essai === 'coach' ? 'Tu as déjà été suivi : Myfit reprend ce rôle.' : 'Tu lâches souvent après quelques semaines : Myfit te relance.') : 'Tes calories, ta semaine et ta liste de courses, prêtes chaque jour.'
   return (
     <div className="f-price">
-      <h1 tabIndex={-1} className="f-q big">Choisis ta formule, <N n={a.prenom} />.</h1>
-      <p className="f-sub">Sans engagement : tu arrêtes quand tu veux, depuis ton profil.</p>
+      <h1 tabIndex={-1} className="f-q big">{linked ? <>Ton accès offert, <N n={a.prenom} />.</> : <>Choisis ta formule, <N n={a.prenom} />.</>}</h1>
+      <p className="f-sub">{linked ? 'Myfit t’offre ton accès : active-le ci-dessous, sans paiement.' : 'Sans engagement : tu arrêtes quand tu veux, depuis ton profil.'}</p>
+      {linked && <GiftBox onGift={onGift} />}
       <div className="fp-grid">{PLANS.map((p) => {
         const on = p.id === rec
         return (
@@ -300,29 +327,29 @@ function Pricing({ a, onPick }) {
           </div>
         )
       })}</div>
-      <p className="plans-note glass"><img src="/myfit.jpg" alt="" width="32" height="32" />Tu suis déjà l’accompagnement de Myfit ? La formule Coaching est incluse : entre ton code d’accès dans l’app.</p>
+      {!linked && <GiftBox onGift={onGift} />}
       <p className="demo-note">Prix de démonstration, à valider avec Myfit.</p>
     </div>
   )
 }
 
-function Pay({ a, plan, setPlan, email, onDone }) {
+function Pay({ a, plan, setPlan, email, gift, onDone }) {
   const p = planById(plan)
   return (
     <form id="f-pay" className="f-pay" onSubmit={(e) => { e.preventDefault(); onDone() }}>
       <h1 tabIndex={-1} className="f-q">Dernière étape, <N n={a.prenom} />.</h1>
       <div className="pay-sum glass">
         <div><small className="mu">Ta formule</small><b>{p.n}</b></div>
-        <div className="r"><b className="num">{fmt(perDay(p.m), 2)} € <small>par jour</small></b><small className="mu">{eur(p.m)} par mois</small></div>
+        {gift ? <div className="r"><b className="num">0 € <small>offert par Myfit</small></b><small className="mu"><s>{eur(p.m)} par mois</s></small></div> : <div className="r"><b className="num">{fmt(perDay(p.m), 2)} € <small>par jour</small></b><small className="mu">{eur(p.m)} par mois</small></div>}
       </div>
-      <div className="pay-switch glass" role="radiogroup" aria-label="Formule">{PLANS.map((x) => <button key={x.id} type="button" role="radio" aria-checked={plan === x.id} className={plan === x.id ? 'on' : ''} onClick={() => { sfx.toggle(); setPlan(x.id) }}>{x.n}</button>)}</div>
+      {!gift && <div className="pay-switch glass" role="radiogroup" aria-label="Formule">{PLANS.map((x) => <button key={x.id} type="button" role="radio" aria-checked={plan === x.id} className={plan === x.id ? 'on' : ''} onClick={() => { sfx.toggle(); setPlan(x.id) }}>{x.n}</button>)}</div>}
       <p className="pay-acc glass"><Icon name="check" size={16} />Compte créé : <b>{email}</b></p>
       <ul className="pay-list">
         <li><Icon name="check" size={16} />Ta première journée est déjà prête.</li>
-        <li><Icon name="check" size={16} />Tu changes de formule quand tu veux.</li>
-        <li><Icon name="check" size={16} />Sans engagement : tu arrêtes en deux clics.</li>
+        {gift ? <li><Icon name="check" size={16} />Aucun paiement, aucune carte bancaire : ton accès est offert par Myfit.</li> : <><li><Icon name="check" size={16} />Tu changes de formule quand tu veux.</li>
+        <li><Icon name="check" size={16} />Sans engagement : tu arrêtes en deux clics.</li></>}
       </ul>
-      <p className="demo-note">Démonstration : aucun paiement n’est demandé et aucune carte n’est enregistrée.</p>
+      {!gift && <p className="demo-note">Démonstration : aucun paiement n’est demandé et aucune carte n’est enregistrée.</p>}
     </form>
   )
 }
@@ -350,6 +377,7 @@ export default function Funnel() {
   const [sound, setSound] = useState(true)
   const [talk, setTalk] = useState(false)
   const [plan, setPlan] = useState('programme')
+  const [gift, setGift] = useState(null) // code d'accès offert validé : pas de paiement
   const [email, setEmail] = useState(''), [pwd, setPwd] = useState(''), [err, setErr] = useState('')
   const busy = useRef(false)
   const [toast, setToast] = useState(null)
@@ -403,7 +431,7 @@ export default function Funnel() {
   const finish = () => {
     const entries = day.map((d) => ({ meal: TO_PROG[d.r.m], food: d.r.n, grams: 100 * d.por, p: d.r.p, c: d.r.c, l: d.r.l, rid: d.r.id, por: d.por }))
     const welcome = plan === 'coaching' ? `Bonjour ${a.prenom}, ici Myfit. J’ai bien reçu ta fiche : ${fmt(cal.k)} kcal par jour, ${a.repas} repas. Ta journée est prête dans Programme. Écris-moi ici si une recette ne te va pas.` : null
-    subscribe({ ...profile(a), prenom: a.prenom.trim(), plan, email: email.trim(), cible: a.cible }, entries, welcome)
+    subscribe({ ...profile(a), prenom: a.prenom.trim(), plan, email: email.trim(), cible: a.cible, gift: gift?.code }, entries, welcome)
     next()
   }
 
@@ -482,14 +510,14 @@ export default function Funnel() {
     case 'load': body = <Loading a={a} onDone={next} />; break
     case 'result': body = <Result a={a} cal={cal} day={day} />; action = <Btn>Je débloque mon programme</Btn>; break
     case 'proof': body = <Proof a={a} />; action = <Btn>Je construis mon programme</Btn>; break
-    case 'pricing': body = <Pricing a={a} onPick={(p) => { sfx.select(); setPlan(p); next() }} />; break
-    case 'pay': body = <Pay a={a} plan={plan} setPlan={setPlan} email={email} onDone={finish} />; action = <Btn type="submit" form="f-pay" icon="check">Je démarre ma formule {planById(plan).n}</Btn>; break
+    case 'pricing': body = <Pricing a={a} onPick={(p) => { sfx.select(); setGift(null); setPlan(p); next() }} onGift={(g) => { sfx.success(); setGift(g); setPlan(g.plan); next() }} />; break
+    case 'pay': body = <Pay a={a} plan={plan} setPlan={setPlan} email={email} gift={gift} onDone={finish} />; action = <Btn type="submit" form="f-pay" icon="check">{gift ? 'J’active mon accès offert' : `Je démarre ma formule ${planById(plan).n}`}</Btn>; break
     case 'done':
       body = (
         <div className="f-done">
           <span className="done-ic"><Icon name="check" size={38} /></span>
           <h1 tabIndex={-1} className="f-q big c">Bienvenue, <N n={a.prenom} />.</h1>
-          <p className="f-sub c">Ta formule {planById(plan).n} est active. Ta première journée est déjà dans ton programme{plan === 'coaching' ? ', et Myfit t’a laissé un message' : ''}.</p>
+          <p className="f-sub c">Ta formule {planById(plan).n} est active{gift ? ', offerte par Myfit' : ''}. Ta première journée est déjà dans ton programme{plan === 'coaching' ? ', et Myfit t’a laissé un message' : ''}.</p>
         </div>
       )
       action = <a className="btn lg f-cta" href="#/client">J’ouvre mon app<Icon name="arrow" size={20} /></a>

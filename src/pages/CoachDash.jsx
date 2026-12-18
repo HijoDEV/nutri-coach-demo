@@ -2,10 +2,64 @@ import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../icons'
 import { calc, OBJ, ACT, nz } from '../lib/nutrition'
 import { useStore, TODAY } from '../store'
+import { PLANS, planById } from '../lib/plans'
 import { Quota, Chart, Chat, Photos, Logo, Num, Segmented, fmt, fdate, initials, Skel, useBoot } from '../ui'
 
 const objName = (o) => OBJ.find((x) => x[0] === o)?.[1]
 const EMPTY = { prenom: '', nom: '', poids: '', age: '', taille: '', sexe: 'F', activite: '1.55', objectif: 'deficit' }
+
+/* Accès offert : Myfit crée un code, la personne s'inscrit avec sans rien payer */
+function GiftDialog({ onClose }) {
+  const { addGift } = useStore()
+  const [label, setLabel] = useState(''), [plan, setPlan] = useState('coaching'), [res, setRes] = useState(null), [copied, setCopied] = useState(false), [err, setErr] = useState('')
+  const ref = useRef()
+  useEffect(() => { const d = ref.current; d.showModal(); const h = () => onClose(); d.addEventListener('close', h); return () => d.removeEventListener('close', h) }, [onClose])
+  const link = res && `${location.origin}/#/commencer?code=${res}`
+  const copy = async () => { try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1600) } catch { /* presse-papiers indisponible */ } }
+  return (
+    <dialog ref={ref} className="dialog" aria-labelledby="gift-t">
+      {!res ? (
+        <form onSubmit={(e) => { e.preventDefault(); if (!label.trim()) return setErr('Indique pour qui est cet accès, par exemple « Mes parents ».'); setRes(addGift(label, plan)) }}>
+          <div className="dlg-h"><h2 id="gift-t">J’offre un accès</h2><button type="button" className="icon-btn" aria-label="Fermer" onClick={() => ref.current.close()}><Icon name="x" /></button></div>
+          <p className="mu small">La personne répond au questionnaire, entre ce code à la fin et s’inscrit sans payer.</p>
+          <label className="fld"><span>Pour qui ?</span><input value={label} onChange={(e) => { setLabel(e.target.value); setErr('') }} placeholder="Mes parents, un ami, un élève…" autoFocus /></label>
+          <div className="fld"><span>Formule offerte</span><Segmented label="Formule offerte" value={plan} onChange={setPlan} options={PLANS.map((p) => [p.id, p.n])} /></div>
+          {err && <p className="hint-soft small" role="status"><Icon name="arrow" size={14} />{err}</p>}
+          <div className="dlg-f"><button type="button" className="btn ghost" onClick={() => ref.current.close()}>Annuler</button><button className="btn"><Icon name="key" size={18} />Je crée le code</button></div>
+        </form>
+      ) : (
+        <div className="dlg-ok">
+          <span className="ok-ic"><Icon name="check" size={26} /></span>
+          <h2 id="gift-t">Accès offert créé</h2>
+          <p className="mu">{label.trim()} · formule {planById(plan).n}, gratuite. Envoie ce code ou ce lien : il sert pour une inscription.</p>
+          <div className="code-big" aria-label={'Code : ' + res.split('').join(' ')}>{res.split('').map((c, i) => <b key={i} className="num">{c}</b>)}</div>
+          <div className="link-box"><Icon name="link" size={16} /><span>{link}</span><button type="button" className="btn ghost sm" onClick={copy}><Icon name={copied ? 'check' : 'copy'} size={16} />{copied ? 'Copié' : 'Copier'}</button></div>
+          <button type="button" className="btn block" onClick={() => ref.current.close()}>C’est envoyé</button>
+        </div>
+      )}
+    </dialog>
+  )
+}
+
+function Gifts({ onNew, onOpen }) {
+  const { gifts, clients, removeGift } = useStore()
+  const open = gifts.filter((g) => !g.used_by).length
+  return (
+    <section className="gifts" aria-label="Accès offerts">
+      <div className="side-h"><span>Accès offerts</span><small className="mu">{open} en attente</small></div>
+      <ul className="g-list">{gifts.map((g) => {
+        const u = g.used_by && clients.find((c) => c.id === g.used_by)
+        return (
+          <li key={g.code} className="g-row">
+            <span className="grow"><b>{g.label}</b><small className="mu">{planById(g.plan).n} · <span className="num">{g.code}</span></small></span>
+            {u ? <button type="button" className="pill ok sm" onClick={() => onOpen(u.id)}>Inscrit : {u.prenom}</button> : <><span className="pill sm">En attente</span><button type="button" className="icon-btn sm" aria-label={`Je supprime l’accès offert « ${g.label} »`} onClick={() => removeGift(g.code)}><Icon name="trash" size={16} /></button></>}
+          </li>
+        )
+      })}</ul>
+      <button type="button" className="btn ghost block sm" onClick={onNew}><Icon name="key" size={16} />J’offre un accès gratuit</button>
+    </section>
+  )
+}
 
 function AddClient({ onClose, onDone }) {
   const { addClient } = useStore()
@@ -80,6 +134,7 @@ function Fiche({ c }) {
           <p className="mu small">{c.sexe === 'F' ? 'Femme' : 'Homme'} · {c.age} ans · {c.taille} cm · {ACT.find((a) => a[0] === c.activite)?.[1]} · suivi{c.sexe === 'F' ? 'e' : ''} depuis le {fdate(c.depuis, { day: 'numeric', month: 'long' })}</p>
         </div>
         <span className={'pill ' + (c.invite_code ? '' : 'ok')}>{c.invite_code ? 'Compte non créé' : 'Compte actif'}</span>
+        {c.gift && <span className="pill gift">Accès offert</span>}
         <a className="btn" href={`#/coach/eleve/${c.id}`}><Icon name="eye" size={18} />Je vois son espace</a>
       </header>
 
@@ -124,7 +179,7 @@ function Loading() {
 
 export default function CoachDash() {
   const { clients, weights, messages } = useStore()
-  const [sel, setSel] = useState(() => location.hash.match(/^#\/coach\/fiche\/(.+)$/)?.[1] || 'c1'), [q, setQ] = useState(''), [add, setAdd] = useState(false)
+  const [sel, setSel] = useState(() => location.hash.match(/^#\/coach\/fiche\/(.+)$/)?.[1] || 'c1'), [q, setQ] = useState(''), [add, setAdd] = useState(false), [gift, setGift] = useState(false)
   const boot = useBoot(600)
   useEffect(() => { const h = () => { const m = location.hash.match(/^#\/coach\/fiche\/(.+)$/); if (m) setSel(m[1]) }; addEventListener('hashchange', h); return () => removeEventListener('hashchange', h) }, [])
   const c = clients.find((x) => x.id === sel) || clients[0]
@@ -142,6 +197,7 @@ export default function CoachDash() {
             list.map((x) => <Row key={x.id} c={x} on={c && x.id === c.id} onClick={() => setSel(x.id)} w={weights[x.id] || []} msgs={messages[x.id] || []} />)}
           {!boot && list.length === 0 && <li className="mu small pad">Aucun client trouvé.</li>}
         </ul>
+        <Gifts onNew={() => setGift(true)} onOpen={setSel} />
         <div className="side-foot">
           <a href="#/client" className="side-link"><Icon name="phone" size={18} />L’app abonné</a>
           <a href="#/" className="side-link"><Icon name="grid" size={18} />Accueil</a>
@@ -151,6 +207,7 @@ export default function CoachDash() {
         {boot ? <Loading /> : c ? <Fiche c={c} /> : <div className="empty big"><Icon name="users" size={28} /><p>Aucun client pour l’instant.</p><button type="button" className="btn" onClick={() => setAdd(true)}><Icon name="userPlus" size={18} />Ajouter ton premier client</button></div>}
       </main>
       {add && <AddClient onClose={() => setAdd(false)} onDone={(id) => setSel(id)} />}
+      {gift && <GiftDialog onClose={() => setGift(false)} />}
     </div>
   )
 }
