@@ -2,6 +2,10 @@
 
 Projet de Myfit (coach nutrition et sport). Lire d'abord `README.md` : pages, réglages, liste « À faire avant d'ouvrir au public ».
 
+## Travail à deux
+
+Myfit et Max modifient ce dépôt chacun avec son Claude. Toujours `git pull` avant de toucher au code. Ne jamais forcer un push (`--force`) ni réécrire l'historique de `main`.
+
 ## Technique
 
 - Vite + React 18, sans dépendance ajoutée. Routage par hash dans `src/App.jsx` : `#/`, `#/commencer`, `#/client`, `#/coach`, `#/coach/eleve/<id>`, `#/credits`.

@@ -13,6 +13,14 @@ npm run dev
 
 Mettre en ligne : chaque push sur la branche `main` est déployé par Vercel.
 
+## Travailler à deux
+
+Myfit est propriétaire du dépôt GitHub et du projet Vercel. Max, qui a créé le site, garde un accès collaborateur pour faire les modifications demandées.
+
+- Avant de commencer : `git pull`.
+- Après chaque changement : `npm run build`, un commit court qui dit ce qui change, puis `git push`.
+- Un changement à la fois, pour ne pas se marcher dessus.
+
 ## Les pages
 
 | Adresse | Contenu |
