@@ -10,7 +10,6 @@ import Funnel from './pages/Funnel'
 // #/coach/eleve/<id> : Myfit ouvre l'espace d'un élève depuis son espace admin
 const VIEW = '#/coach/eleve/'
 const route = (prev = 'landing') => { const h = location.hash; if (h && !h.startsWith('#/')) return prev; return h.startsWith('#/commencer') ? 'funnel' : h.startsWith('#/client') ? 'client' : h.startsWith(VIEW) ? 'view' : h.startsWith('#/coach') ? 'coach' : h.startsWith('#/credits') ? 'credits' : 'landing' }
-const LINKS = [['landing', '#/', 'Accueil'], ['funnel', '#/commencer', 'Inscription'], ['client', '#/client', 'App abonné'], ['coach', '#/coach', 'Espace de Myfit']]
 
 export default function App() {
   const [r, setR] = useState(() => route())
@@ -34,9 +33,6 @@ export default function App() {
       {r === 'view' && <ClientApp key={hash} viewAs={decodeURIComponent(hash.slice(VIEW.length))} />}
       {r === 'credits' && <Credits />}
       {r === 'funnel' && <Funnel />}
-      {r !== 'funnel' && <nav className="demo-bar" aria-label="Parties de la démo">
-        {LINKS.map(([k, h, n]) => <a key={k} href={h} aria-current={r === k || (r === 'view' && k === 'coach') ? 'page' : undefined}>{n}</a>)}
-      </nav>}
     </StoreProvider>
   )
 }

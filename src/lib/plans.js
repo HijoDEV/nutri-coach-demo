@@ -1,4 +1,4 @@
-// Formules Nutri-Sport. Prix de démonstration, à valider avec Myfit.
+// Formules Nutri-Sport. Les prix doivent correspondre aux liens de paiement Whop ci-dessous.
 // Le prix par jour = prix mensuel / 30, arrondi au centime.
 export const PLANS = [
   {
@@ -17,7 +17,7 @@ export const PLANS = [
 // Liens de paiement Whop, un par formule (Whop > Checkout links > lien d'abonnement mensuel).
 // Dans chaque lien Whop, régler « Redirect after checkout » sur :
 //   https://nutri-coach-demo.vercel.app/#/commencer?paye=1
-// Tant qu'un lien est vide, le parcours crée le compte sans paiement (mode démonstration).
+// Tant qu'un lien est vide, le parcours crée le compte sans paiement : renseigner les trois liens avant d'ouvrir les inscriptions.
 export const WHOP = {
   recettes: '',
   programme: '',

@@ -63,12 +63,12 @@ function useTilt(max = 10) {
 }
 
 /* ---------------- Téléphone du hero ---------------- */
-const CAMILLE = { sexe: 'F', age: 32, taille: 165, activite: 1.375, objectif: 'deficit' }
+const PROFIL = { sexe: 'F', age: 32, taille: 165, activite: 1.375, objectif: 'deficit' }
 const BASE = { p: 82, c: 70, l: 38 }
 const POKE = RECIPES.find((r) => r.n === 'Poke bowl au thon')
 
 function HeroPhone() {
-  const cal = calc(CAMILLE, 68.1)
+  const cal = calc(PROFIL, 68.1)
   const [added, setAdded] = useState(false)
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -79,9 +79,9 @@ function HeroPhone() {
   return (
     <div className="hp-screen">
       <StatusBar />
-      <div className="hp-top"><Logo small /><span className="av">CD</span></div>
+      <div className="hp-top"><Logo small /></div>
       <p className="hp-date">Aujourd’hui</p>
-      <p className="hp-hello">Bonjour Camille</p>
+      <p className="hp-hello">Ton programme</p>
       <div className="hp-card">
         <div className="hp-row"><Ring value={K} max={cal.k} size={118} stroke={11} /><MacroBars t={t} cal={cal} compact /></div>
       </div>
@@ -137,7 +137,7 @@ function Calculator() {
 
 /* ---------------- Étapes (mini-démos vivantes) ---------------- */
 function StepCalc() {
-  const [o, setO] = useState('deficit'), cal = calc({ ...CAMILLE, objectif: o }, 68)
+  const [o, setO] = useState('deficit'), cal = calc({ ...PROFIL, objectif: o }, 68)
   return (
     <div className="mini">
       <Segmented label="Objectif" value={o} onChange={setO} options={OBJ} size="sm" />
@@ -200,7 +200,7 @@ function Step({ t, d, C, i }) {
 function RecipeShow() {
   const [g, setG] = useState('masse'), [m, setM] = useState('de')
   const list = RECIPES.filter((r) => r.g === g && r.m === m).slice(0, 6)
-  const open = () => { location.hash = '#/client/recettes' }
+  const open = () => { location.hash = '#/commencer' }
   return (
     <>
       <div className="rs-ctl">
@@ -208,7 +208,7 @@ function RecipeShow() {
         <div className="chips" role="group" aria-label="Repas">{MEAL_ORDER.map((k) => <button type="button" key={k} className={'chip' + (m === k ? ' on' : '')} aria-pressed={m === k} onClick={() => setM(k)}>{MEAL_LABEL[k]}</button>)}</div>
       </div>
       <div className="rs-grid">{list.map((r) => <RecipeCard key={r.id} r={r} onOpen={open} />)}</div>
-      <div className="c-center"><a className="btn ghost lg" href="#/client/recettes">J’ouvre les 669 recettes dans l’app</a></div>
+      <div className="c-center"><a className="btn ghost lg" href="#/commencer">Je découvre mes recettes</a></div>
     </>
   )
 }
@@ -233,7 +233,7 @@ export default function Landing() {
         <div className="wrap c-nav-in">
           <a href="#/" aria-label="Nutri-Sport, accueil"><Logo /></a>
           <nav className="c-links" aria-label="Principal"><a href="#etapes">Comment ça marche</a><a href="#recettes">Recettes</a><a href="#formules">Formules</a><a href="#questions">Questions</a></nav>
-          <div className="c-cta"><a className="btn ghost sm hide-sm" href="#/client">Je teste l’app</a><a className="btn sm" href="#/commencer">Je crée mon programme</a></div>
+          <div className="c-cta"><a className="btn sm" href="#/commencer">Je crée mon programme</a></div>
         </div>
       </header>
 
@@ -290,7 +290,6 @@ export default function Landing() {
               <p>Je m’entraîne en musculation depuis trois ans, cinq fois par semaine, et je suis en prise de masse avec six repas par jour. Je sais à quel point bien manger peut sembler compliqué au début.</p>
               <p>J’ai d’abord créé Nutri-Sport pour mes élèves, ceux qui suivent mon accompagnement. Aujourd’hui, je l’ouvre à tous ceux qui veulent savoir quoi manger pour leur objectif.</p>
               <p>Avec la formule Coaching, je vois ta fiche : ta courbe de poids, ton quota du jour, tes messages. Je te réponds et on ajuste ton programme ensemble.</p>
-              <a className="btn lg light" href="#/coach">Je vois l’espace de Myfit</a>
             </div>
           </div>
         </section>
@@ -323,14 +322,14 @@ export default function Landing() {
         <section className="c-final">
           <div className="wrap">
             <h2>Deux minutes de questions, et ta première journée de repas est prête.</h2>
-            <div className="c-ctas"><a className="btn lg light" href="#/commencer">Je crée mon programme</a><a className="btn lg outline-light" href="#/client">Je teste l’app</a></div>
+            <div className="c-ctas"><a className="btn lg light" href="#/commencer">Je crée mon programme</a></div>
           </div>
         </section>
       </main>
 
       <footer className="c-foot wrap">
         <Logo small /><span className="mu small">Nutri-Sport, par Myfit. Valeurs nutritionnelles indicatives, calculées pour une portion.</span>
-        <nav aria-label="Pied de page"><a href="#/credits">Crédits photos</a><a href="#/">Mentions légales</a><a href="#/">Confidentialité</a><a href="#/">Contact</a></nav>
+        <nav aria-label="Pied de page"><a href="#/credits">Crédits photos</a></nav>
       </footer>
     </div>
   )

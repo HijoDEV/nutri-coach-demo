@@ -261,8 +261,8 @@ function Proof({ a }) {
       <h1 tabIndex={-1} className="f-q">Tu ne te lances pas seul, <N n={a.prenom} />.</h1>
       <p className="f-sub">{PROOF.goal[a.objectif]}</p>
       <div className="pf-stats">
-        <div className="pf-stat glass"><b className="num">{PROOF.membres}<span>+</span></b><p>personnes ont rejoint le programme de Myfit</p></div>
         <div className="pf-stat glass"><b className="num">669</b><p>recettes pour la prise de masse et la perte de poids</p></div>
+        <div className="pf-stat glass"><b className="num">6</b><p>repas par jour, le rythme de Myfit en prise de masse</p></div>
       </div>
       <figure className="pf-quote glass">
         <img src="/myfit-full.webp" alt="Myfit, coach nutrition et sport" width="800" height="1200" />
@@ -272,7 +272,6 @@ function Proof({ a }) {
           <figcaption><b>Myfit</b><span>Coach nutrition et sport, créateur de Nutri-Sport</span></figcaption>
         </div>
       </figure>
-      <p className="demo-note">Chiffre de démonstration, à remplacer par celui de Myfit.</p>
     </div>
   )
 }
@@ -328,7 +327,6 @@ function Pricing({ a, onPick, onGift }) {
         )
       })}</div>
       {!linked && <GiftBox onGift={onGift} />}
-      <p className="demo-note">Prix de démonstration, à valider avec Myfit.</p>
     </div>
   )
 }
@@ -350,7 +348,7 @@ function Pay({ a, plan, setPlan, email, gift, onDone }) {
         <li><Icon name="check" size={16} />Sans engagement : tu arrêtes en deux clics.</li></>}
       </ul>
       {whop ? <p className="pay-whop"><Icon name="lock" size={16} />Paiement sécurisé par Whop. Tu reviens ici automatiquement une fois le paiement validé.</p>
-        : !gift && <p className="demo-note">Démonstration : aucun paiement n’est demandé et aucune carte n’est enregistrée.</p>}
+        : null}
     </form>
   )
 }
@@ -507,7 +505,6 @@ export default function Funnel() {
             <label className="lg-f"><span>Mot de passe</span><input type="password" autoComplete="new-password" value={pwd} onChange={(e) => setPwd(e.target.value)} placeholder="Ton mot de passe" aria-describedby="lg-hint" /></label>
           </div>
           <p id="lg-hint" className="lg-hint" aria-live="polite">{shown && (hint || !pwd) ? <>{hint.startsWith('Tu voulais') ? <button type="button" className="lg-fix" onClick={() => { sfx.toggle(); setEmail(hint.replace(/^Tu voulais peut-être dire | \?$/g, '')) }}>{hint}</button> : <><Icon name="arrow" size={16} />{hint || 'Choisis un mot de passe pour protéger ton compte.'}</>}</> : ''}</p>
-          <p className="demo-note l">Démonstration : rien n’est envoyé ni enregistré.</p>
         </form>
       )
       action = <Btn type="submit" form="f-login">Je crée mon compte</Btn>

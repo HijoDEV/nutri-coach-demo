@@ -86,10 +86,8 @@ export const OK = {
 
 export const LOAD = { say: 'Merci. Je prépare ton programme.' }
 export const RESULT = { say: 'Ton programme est prêt. Voici tes chiffres, et ta première journée de repas.' }
-// Page preuve. MEMBRES : chiffre de démonstration, à remplacer par le vrai chiffre de Myfit.
 export const PROOF = {
-  membres: '10 000',
-  say: 'Tu ne te lances pas seul. Plus de dix mille personnes ont déjà rejoint le programme de Myfit. Voici son message.',
+  say: 'Tu ne te lances pas seul. Myfit a un message pour toi.',
   goal: { perte: 'Perdre du gras sans perdre de muscle : le programme est construit pour ça, au gramme près.', masse: 'Prendre du muscle proprement, c’est ce que Myfit fait lui-même depuis trois ans.', maintien: 'Garder son poids en mangeant mieux : c’est la base de tout le programme.' },
   quote: 'Quand j’ai commencé la musculation, je ne savais pas quoi manger. Je mangeais trop peu les jours d’entraînement, et toujours les mêmes plats. J’ai créé Nutri-Sport pour que tu n’aies plus à deviner. Suis ton programme deux semaines, pèse-toi, et regarde ta courbe : c’est là que tout commence.',
 }

@@ -199,7 +199,6 @@ export default function CoachDash() {
         </ul>
         <Gifts onNew={() => setGift(true)} onOpen={setSel} />
         <div className="side-foot">
-          <a href="#/client" className="side-link"><Icon name="phone" size={18} />L’app abonné</a>
           <a href="#/" className="side-link"><Icon name="grid" size={18} />Accueil</a>
         </div>
       </aside>

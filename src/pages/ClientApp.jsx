@@ -175,7 +175,6 @@ function Scan({ c }) {
           <label className="field grow"><span className="sr">Code-barres</span><input inputMode="numeric" placeholder="Ou saisis le code-barres" value={code} onChange={(e) => setCode(e.target.value)} /></label>
           <button className="btn sm" disabled={!code.trim() || busy}>Chercher</button>
         </form>
-        <button type="button" className="link small" onClick={() => { setCode('3017620422003'); look('3017620422003') }}>Je teste avec un exemple</button>
       </section>
       {busy && <section className="card"><Skel h={22} w="60%" /><Skel h={14} w="35%" style={{ marginTop: 10 }} /><div className="kv4" style={{ marginTop: 16 }}>{[0, 1, 2, 3].map((i) => <Skel key={i} h={48} />)}</div></section>}
       {r === 'none' && <section className="card"><p>Produit introuvable dans OpenFoodFacts.</p></section>}
@@ -206,7 +205,7 @@ export default function ClientApp({ viewAs }) {
   const boot = useBoot(550)
   const c = clients.find((x) => x.id === (viewAs || me))
   if (!c && coach) return <div className="phone-page"><div className="phone"><div className="app"><div className="app-main"><div className="empty"><p>Cet élève n’existe plus.</p><a className="btn" href="#/coach">Je reviens à mes élèves</a></div></div></div></div></div>
-  if (!c) return <div className="phone-page"><div className="phone"><div className="app"><div className="app-main"><div className="empty"><p>Ce compte client a été supprimé dans l’espace coach. Recharge la page pour réinitialiser la démo.</p></div></div></div></div></div>
+  if (!c) return <div className="phone-page"><div className="phone"><div className="app"><div className="app-main"><div className="empty"><Logo small /><p>Ton programme se crée en deux minutes : quelques questions, et ta première journée de repas est prête.</p><a className="btn" href="#/commencer">Je crée mon programme</a></div></div></div></div></div>
   const w = weights[c.id] || [], e = entries[c.id] || []
   const last = w.length ? +w[w.length - 1].kg : c.poids, cal = calc(c, last)
   const go = (t) => { setTab(t); document.querySelector('.app-main')?.scrollTo({ top: 0 }) }
@@ -219,8 +218,7 @@ export default function ClientApp({ viewAs }) {
       </aside> : <aside className="phone-side">
         <a href="#/" className="link">Je reviens à l’accueil</a>
         <h2>L’app Nutri-Sport</h2>
-        <p className="mu">Tu es connecté comme <span className="fn fn-s">{c.prenom}</span>, formule {planById(c.plan || 'coaching')?.n}. Tout fonctionne : ouvre une recette, ajoute-la à ta semaine, note ta pesée{(c.plan || 'coaching') === 'coaching' ? ', écris à Myfit. Myfit voit tout depuis son espace.' : '.'}</p>
-        <a className="btn ghost sm" href="#/coach"><Icon name="users" size={16} />Je vois l’espace de Myfit</a>
+        <p className="mu">Connecté : <span className="fn fn-s">{c.prenom}</span> · formule {planById(c.plan || 'coaching')?.n}{c.gift ? ', offerte par Myfit' : ''}.</p>
       </aside>}
       <div className="phone">
         <div className="app">
